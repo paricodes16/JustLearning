@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrow Escape</title>
+<meta name="description" content="Arrow Escape is a puzzle game. Tap each arrow to slide it off the board, in the right order.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>➜</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e9eef4;
+    --ink: #14213d;
+    --cobalt: #2f5bff;
+    --signal: #ffc93c;
+    --muted: #4a5875;
+    --line: #c5d0df;
+    --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    --body: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--body);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+
+  header { padding: 1.25rem 0; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .brand { font: 1.75rem/1 var(--display); letter-spacing: .04em; text-decoration: none; }
+  nav a { margin-left: 1.25rem; text-decoration: none; font-weight: 500; }
+  nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; padding: 3rem 0 5rem; }
+  h1 { font: 400 clamp(4rem, 11vw, 8rem)/.88 var(--display); margin: 0 0 1.25rem; letter-spacing: .01em; }
+  .lede { max-width: 30rem; color: var(--muted); font-size: 1.1875rem; margin: 0 0 2rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .btn {
+    display: inline-block; padding: .8rem 1.4rem; border: 2px solid var(--ink);
+    font-weight: 600; text-decoration: none; border-radius: 6px; transition: transform .12s;
+  }
+  .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+  .btn:hover { transform: translateY(-2px); }
+
+  /* Playable demo board */
+  .board-card { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 1.25rem; box-shadow: 8px 8px 0 var(--ink); }
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; aspect-ratio: 1; }
+  .cell { position: relative; border-radius: 6px; background: #f2f5f9; }
+  .arrow {
+    position: absolute; inset: 0; border: 0; padding: 0; cursor: pointer;
+    background: var(--ink); color: var(--signal); border-radius: 6px;
+    display: grid; place-items: center;
+    transition: transform .45s cubic-bezier(.5,0,.9,.4), opacity .45s;
+  }
+  .arrow svg { width: 62%; height: 62%; }
+  .arrow.out { opacity: 0; pointer-events: none; z-index: 2; }
+  .arrow.shake { animation: shake .3s; background: var(--cobalt); }
+  @keyframes shake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+  .board-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-weight: 500; }
+  .board-bar button { font: inherit; font-weight: 600; background: none; border: 2px solid var(--ink); border-radius: 6px; padding: .35rem .9rem; cursor: pointer; }
+  #status { min-height: 1.6em; margin: .5rem 0 0; color: var(--muted); font-size: .95rem; }
+
+  section { padding: 4rem 0; border-top: 2px solid var(--ink); }
+  h2 { font: 400 clamp(2.5rem, 6vw, 3.75rem)/1 var(--display); margin: 0 0 1.5rem; letter-spacing: .02em; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; counter-reset: s; }
+  .how div { counter-increment: s; }
+  .how div::before { content: counter(s); font: 2.5rem/1 var(--display); color: var(--cobalt); display: block; margin-bottom: .5rem; }
+  .how h3 { margin: 0 0 .35rem; font-size: 1.125rem; }
+  .how p { margin: 0; color: var(--muted); }
+
+  .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 3rem; margin: 0; }
+  .facts dt { font-weight: 600; }
+  .facts dd { margin: 0 0 0; color: var(--muted); }
+
+  footer { border-top: 2px solid var(--ink); padding: 2rem 0 3rem; color: var(--muted); font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; gap: 2.5rem; }
+    .how, .facts { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .arrow, .btn { transition: none; }
+    .arrow.shake { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">Arrow Escape</a>
+    <nav aria-label="Main">
+      <a href="#how">How to play</a>
+      <a href="#about">About</a>
+      <a href="https://github.com/YOUR-USERNAME/arrowescape">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>Clear the board.<br>One arrow at a time.</h1>
+      <p class="lede">Every arrow slides in the direction it points. Anything in its way keeps it stuck, so work out the order and get them all off the edge.</p>
+      <div class="btns">
+        <a class="btn primary" href="#">Download the app</a>
+        <a class="btn" href="#how">How to play</a>
+      </div>
+    </div>
+
+    <div class="board-card">
+      <div class="board" id="board" role="group" aria-label="Demo puzzle"></div>
+      <div class="board-bar">
+        <span id="count">10 arrows left</span>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p id="status" aria-live="polite">Try it: tap an arrow.</p>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How to play</h2>
+      <div class="how">
+        <div><h3>Tap an arrow</h3><p>It slides in the direction it points.</p></div>
+        <div><h3>Watch for blockers</h3><p>If another arrow is in its path, it will not move. Clear that one first.</p></div>
+        <div><h3>Empty the board</h3><p>Remove every arrow to finish the level.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>About</h2>
+      <dl class="facts">
+        <div><dt>Version</dt><dd>1.0.14</dd></div>
+        <div><dt>Built with</dt><dd>Flutter and the Flame game engine</dd></div>
+        <div><dt>Progress</dt><dd>Saved on your device. No account needed.</dd></div>
+        <div><dt>Languages</dt><dd>Localized through Flutter l10n</dd></div>
+        <div><dt>AI use</dt><dd>Built with local LLMs only. Read the <a href="https://github.com/YOUR-USERNAME/arrowescape/blob/main/AI-DECLARATION.md">AI declaration</a>.</dd></div>
+        <div><dt>License</dt><dd>See the <a href="https://github.com/YOUR-USERNAME/arrowescape/blob/main/LICENSE">LICENSE</a> file.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Arrow Escape</span>
+    <span><a href="https://github.com/YOUR-USERNAME/arrowescape">GitHub</a> &middot; <a href="https://github.com/YOUR-USERNAME/arrowescape/issues">Report a bug</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // U/D/L/R arrows; '.' is empty. Layout is solvable.
+  var LAYOUT = [
+    "D.R..",
+    ".L.D.",
+    "R...U",
+    ".U.L.",
+    "D..R."
+  ];
+  var DIR = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+  var ROT = { U: 0, R: 90, D: 180, L: 270 };
+  var board = document.getElementById("board");
+  var countEl = document.getElementById("count");
+  var statusEl = document.getElementById("status");
+  var grid, left;
+
+  function build() {
+    board.innerHTML = "";
+    grid = LAYOUT.map(function (row) { return row.split(""); });
+    left = 0;
+    grid.forEach(function (row, r) {
+      row.forEach(function (d, c) {
+        var cell = document.createElement("div");
+        cell.className = "cell";
+        if (d !== ".") {
+          left++;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "arrow";
+          b.setAttribute("aria-label", "Arrow pointing " + { U: "up", D: "down", L: "left", R: "right" }[d]);
+          b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + ROT[d] + 'deg)" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';
+          b.addEventListener("click", function () { tap(r, c, d, b); });
+          cell.appendChild(b);
+        }
+        board.appendChild(cell);
+      });
+    });
+    update("Try it: tap an arrow.");
+  }
+
+  function clear(r, c, d) {
+    var v = DIR[d], y = r + v[0], x = c + v[1];
+    while (y >= 0 && y < 5 && x >= 0 && x < 5) {
+      if (grid[y][x] !== ".") return false;
+      y += v[0]; x += v[1];
+    }
+    return true;
+  }
+
+  function tap(r, c, d, el) {
+    if (grid[r][c] === ".") return;
+    if (clear(r, c, d)) {
+      grid[r][c] = ".";
+      left--;
+      var v = DIR[d];
+      el.style.transform = "translate(" + v[1] * 500 + "%," + v[0] * 500 + "%)";
+      el.classList.add("out");
+      update(left === 0 ? "Board cleared. Nice work." : "Out it goes.");
+    } else {
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+      update("Blocked. Clear the arrow in its path first.");
+    }
+  }
+
+  function update(msg) {
+    countEl.textContent = left + (left === 1 ? " arrow left" : " arrows left");
+    statusEl.textContent = msg;
+  }
+
+  document.getElementById("reset").addEventListener("click", build);
+  build();
+})();
+</script>
+</body>
+</html>
