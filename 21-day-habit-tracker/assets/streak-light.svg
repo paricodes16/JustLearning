@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="428" viewBox="0 0 760 428" role="img" aria-label="Read 10 pages: 0 of 21 days done, current streak 0, longest 0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<rect x="0.5" y="0.5" width="759" height="427" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<line x1="253.33333333333334" y1="28" x2="253.33333333333334" y2="176" stroke="#d0d7de"/>
+<line x1="506.6666666666667" y1="28" x2="506.6666666666667" y2="176" stroke="#d0d7de"/>
+<text x="126.66666666666667" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#1f2328">0</text>
+<text x="126.66666666666667" y="148" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Total check-ins</text>
+<text x="126.66666666666667" y="167" text-anchor="middle" font-size="12" fill="#59636e">of 21 days</text>
+<text x="633.3333333333334" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#1f2328">0</text>
+<text x="633.3333333333334" y="148" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Longest streak</text>
+<text x="633.3333333333334" y="167" text-anchor="middle" font-size="12" fill="#59636e">No streak yet</text>
+<circle cx="380.0" cy="80" r="44" fill="none" stroke="#ebedf0" stroke-width="6"/>
+<circle cx="380.0" cy="36" r="18" fill="#ffffff"/>
+<g transform="translate(380.0,36)"><path fill="#f97316" d="M0 -16 C3 -10 11 -6 11 3 C11 10 6 15 0 15 C-6 15 -11 10 -11 3 C-11 -2 -8 -6 -5 -8 C-5 -4 -3 -2 -1 -2 C-1 -8 -2 -12 0 -16 Z"/><path fill="#fbbf24" d="M0 2 C3 5 5 7 5 10 C5 13 3 15 0 15 C-3 15 -5 13 -5 10 C-5 7 -2 5 0 2 Z"/></g>
+<text x="380.0" y="92" text-anchor="middle" font-size="34" font-weight="700" fill="#1f2328">0</text>
+<text x="380.0" y="148" text-anchor="middle" font-size="16" font-weight="600" fill="#f97316">Current streak</text>
+<text x="380.0" y="167" text-anchor="middle" font-size="12" fill="#59636e">Check in to start</text>
+<line x1="24" y1="196" x2="736" y2="196" stroke="#d0d7de"/>
+<text x="54" y="264" text-anchor="end" font-size="10" fill="#59636e">Mon</text>
+<text x="54" y="312" text-anchor="end" font-size="10" fill="#59636e">Wed</text>
+<text x="54" y="360" text-anchor="end" font-size="10" fill="#59636e">Fri</text>
+<text x="64" y="218" font-size="11" fill="#59636e">Dec</text>
+<rect x="64" y="274" width="20" height="20" rx="3" fill="#ebedf0" stroke="#0969da" stroke-width="2"><title>Dec 1: today</title></rect>
+<rect x="64" y="298" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 2: upcoming</title></rect>
+<rect x="64" y="322" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 3: upcoming</title></rect>
+<rect x="64" y="346" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 4: upcoming</title></rect>
+<rect x="64" y="370" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 5: upcoming</title></rect>
+<rect x="88" y="226" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 6: upcoming</title></rect>
+<rect x="88" y="250" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 7: upcoming</title></rect>
+<rect x="88" y="274" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 8: upcoming</title></rect>
+<rect x="88" y="298" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 9: upcoming</title></rect>
+<rect x="88" y="322" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 10: upcoming</title></rect>
+<rect x="88" y="346" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 11: upcoming</title></rect>
+<rect x="88" y="370" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 12: upcoming</title></rect>
+<rect x="112" y="226" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 13: upcoming</title></rect>
+<rect x="112" y="250" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 14: upcoming</title></rect>
+<rect x="112" y="274" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 15: upcoming</title></rect>
+<rect x="112" y="298" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 16: upcoming</title></rect>
+<rect x="112" y="322" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 17: upcoming</title></rect>
+<rect x="112" y="346" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 18: upcoming</title></rect>
+<rect x="112" y="370" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 19: upcoming</title></rect>
+<rect x="136" y="226" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 20: upcoming</title></rect>
+<rect x="136" y="250" width="20" height="20" rx="3" fill="#ebedf0" stroke="rgba(31,35,40,0.08)" stroke-width="1" opacity="0.45"><title>Dec 21: upcoming</title></rect>
+<text x="24" y="414" font-size="11" fill="#59636e">Less</text>
+<rect x="56" y="404" width="11" height="11" rx="2" fill="#ebedf0" stroke="rgba(31,35,40,0.08)"/>
+<rect x="71" y="404" width="11" height="11" rx="2" fill="#9be9a8" stroke="rgba(31,35,40,0.08)"/>
+<rect x="86" y="404" width="11" height="11" rx="2" fill="#40c463" stroke="rgba(31,35,40,0.08)"/>
+<rect x="101" y="404" width="11" height="11" rx="2" fill="#30a14e" stroke="rgba(31,35,40,0.08)"/>
+<rect x="116" y="404" width="11" height="11" rx="2" fill="#216e39" stroke="rgba(31,35,40,0.08)"/>
+<text x="135" y="414" font-size="11" fill="#59636e">More</text>
+<rect x="232" y="216" width="504" height="186" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="256" y="248" font-size="13" font-weight="600" fill="#59636e">Day 1 of 21</text>
+<text x="256" y="286" font-size="20" fill="#1f2328" font-family="'Iowan Old Style','Palatino Linotype',Georgia,serif"><tspan x="256" dy="0">Every streak starts with one square. Today</tspan><tspan x="256" dy="29">you fill the first.</tspan></text>
+<text x="256" y="362" font-size="13" fill="#59636e">Habit: Read 10 pages</text>
+<circle cx="261" cy="383" r="4.5" fill="#59636e"/>
+<text x="272" y="387" font-size="13" font-weight="600" fill="#59636e">Not checked in yet</text>
+</svg>

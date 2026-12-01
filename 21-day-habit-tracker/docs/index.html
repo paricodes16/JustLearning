@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21-day habit maker</title>
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--card:#f6f8fa;--bd:#d0d7de;--tx:#1f2328;--mu:#59636e;--ac:#0969da;--btn:#1f883d;--btnh:#1a7f37;
+--l0:#ebedf0;--l1:#9be9a8;--l2:#40c463;--l3:#30a14e;--l4:#216e39;
+--t0:#59636e;--t1:#1f2328;--t2:#1f2328;--t3:#1f2328;--t4:#fff}
+@media (prefers-color-scheme:dark){:root{
+--bg:#0d1117;--card:#151b23;--bd:#30363d;--tx:#f0f6fc;--mu:#9198a1;--ac:#4493f8;--btn:#238636;--btnh:#2ea043;
+--l0:#161b22;--l1:#0e4429;--l2:#006d32;--l3:#26a641;--l4:#39d353;
+--t0:#9198a1;--t1:#e6edf3;--t2:#e6edf3;--t3:#0d1117;--t4:#0d1117}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI",system-ui,Helvetica,Arial,sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:28px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600;margin:36px 0 12px}
+.sub{margin:0;color:var(--mu)}
+.setup{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0 0}
+.setup label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+.setup input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;min-width:220px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:24px 0 0}
+.stats b{display:block;font-size:26px;font-weight:600;line-height:1.1}
+.stats span{font-size:13px;color:var(--mu)}
+.card{border:1px solid var(--bd);border-radius:6px;background:var(--bg)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;margin-top:20px;align-items:start}
+.graph{padding:20px;--sq:46px;--gap:6px}
+.cols{display:grid;grid-template-columns:repeat(3,var(--sq));gap:var(--gap);margin-bottom:8px;font-size:12px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(3,var(--sq));grid-template-rows:repeat(7,var(--sq));grid-auto-flow:column;gap:var(--gap)}
+.sq{width:var(--sq);height:var(--sq);border-radius:6px;border:1px solid rgba(128,128,128,.28);padding:0;cursor:pointer;
+font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--l0);color:var(--t0)}
+.sq.l1{background:var(--l1);color:var(--t1)}.sq.l2{background:var(--l2);color:var(--t2)}
+.sq.l3{background:var(--l3);color:var(--t3)}.sq.l4{background:var(--l4);color:var(--t4)}
+.sq.locked{opacity:.55}
+.sq.today{box-shadow:inset 0 0 0 2px var(--ac)}
+.sq.sel{outline:2px solid var(--ac);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.legend{display:flex;align-items:center;gap:4px;margin-top:14px;font-size:12px;color:var(--mu)}
+.legend i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(128,128,128,.28)}
+.legend span{margin:0 4px}
+.hint{margin:8px 0 0;font-size:12px;color:var(--mu);max-width:160px}
+.today-card{padding:24px 28px}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu)}
+.pill{border:1px solid var(--bd);border-radius:999px;padding:0 10px;font-size:12px;background:var(--card);color:var(--mu)}
+.pill.ok{border-color:var(--btn);color:var(--btn)}
+blockquote{margin:16px 0 20px;padding:0;font:400 25px/1.4 "Iowan Old Style","Palatino Linotype",Georgia,serif;text-wrap:balance;max-width:34ch}
+.habit{margin:0 0 20px;color:var(--mu);font-size:14px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid rgba(128,128,128,.3);border-radius:6px;padding:7px 16px;cursor:pointer;background:var(--btn);color:#fff}
+.btn:hover:not(:disabled){background:var(--btnh)}
+.btn.ghost{background:var(--card);color:var(--tx);border-color:var(--bd)}
+.btn.ghost:hover:not(:disabled){background:var(--l0)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.finish{margin:20px 0 0;padding:12px 14px;border:1px solid var(--btn);border-radius:6px;font-size:14px}
+ol{list-style:none;margin:0;padding:0;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+li{display:grid;grid-template-columns:28px 64px 1fr;align-items:center;gap:6px;padding:10px 14px;cursor:pointer}
+li+li{border-top:1px solid var(--bd)}
+li.sel{background:var(--card)}
+li input{width:16px;height:16px;accent-color:var(--btn);margin:0}
+li .d{font-weight:600}
+li .q{color:var(--mu)}
+li.done .q{color:var(--tx)}
+.foot{margin:28px 0 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.foot p{margin:0;font-size:13px;color:var(--mu);max-width:62ch}
+@media (max-width:719px){
+.hero{grid-template-columns:1fr}
+.graph{--sq:min(44px,calc((100vw - 120px)/7));width:max-content;max-width:100%}
+.cols{display:none}
+.grid{grid-template-columns:repeat(7,var(--sq));grid-template-rows:repeat(3,var(--sq));grid-auto-flow:row}
+.hint{max-width:none}
+.today-card{padding:20px}
+blockquote{font-size:22px}
+li{grid-template-columns:28px 1fr}
+li .q{grid-column:2}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>21-day habit maker</h1>
+  <p class="sub">Fill 21 squares in a row. One per day, no zero days.</p>
+
+  <div class="setup">
+    <label>Habit<input id="habit" maxlength="60" placeholder="e.g. Read 10 pages" autocomplete="off"></label>
+    <label>Start date<input id="start" type="date"></label>
+  </div>
+
+  <div class="stats" aria-live="polite">
+    <div><b id="sDone">0 / 21</b><span>days completed</span></div>
+    <div><b id="sCur">0</b><span>current streak</span></div>
+    <div><b id="sBest">0</b><span>longest streak</span></div>
+  </div>
+
+  <div class="hero">
+    <section class="card graph" aria-label="21-day contribution graph">
+      <div class="cols"><span>Week 1</span><span>Week 2</span><span>Week 3</span></div>
+      <div class="grid" id="grid" role="group"></div>
+      <div class="legend" aria-hidden="true">Less<i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i>More</div>
+      <p class="hint">Squares get greener as your streak grows.</p>
+    </section>
+
+    <section class="card today-card" id="today">
+      <div class="meta"><span id="dayNo"></span><span class="pill" id="status"></span></div>
+      <blockquote id="quote"></blockquote>
+      <p class="habit" id="habitLine"></p>
+      <button class="btn" id="toggle" type="button"></button>
+      <p class="finish" id="finish" hidden>All 21 squares are filled. You didn’t just finish a challenge, you built a routine. Reset below to start the next habit.</p>
+    </section>
+  </div>
+
+  <h2>All 21 days</h2>
+  <ol id="log"></ol>
+
+  <div class="foot">
+    <p>Progress saves in this browser only. Twenty-one days is a strong start; research suggests many habits take longer to feel automatic, so treat day 21 as a milestone, not a finish line.</p>
+    <button class="btn ghost" id="reset" type="button">Reset challenge</button>
+  </div>
+</main>
+
+<script>
+const KEY='habit21.v1', N=21;
+const Q=[
+"Every streak starts with one square. Today you fill the first.",
+"Showing up twice is how an experiment becomes a habit.",
+"Motivation got you here. Routine will keep you here.",
+"Small and daily beats big and occasional.",
+"You don’t need a perfect day, only a completed one.",
+"The hard part was deciding. You already decided.",
+"One full week. That row of green is proof, not luck.",
+"Week two begins. The novelty has faded, and this is where the habit is really built.",
+"Resistance is loudest right before it gives up.",
+"Don’t negotiate with the habit. Just do the next small piece.",
+"Each check mark is a small piece of evidence about who you are.",
+"Tired days count the same. Do a smaller version and keep the chain.",
+"Two weeks are almost behind you. Your future self is already grateful.",
+"Fourteen days. What once felt forced now feels familiar.",
+"If you slipped yesterday, today is the repair. Come back without guilt.",
+"Progress is quiet. Trust the squares when you can’t yet feel the change.",
+"You’re closer to the finish than the start. Keep your pace.",
+"Boredom is a sign the habit is becoming automatic.",
+"Three days left. Don’t coast; finish the way you began.",
+"Tomorrow completes the set. Tonight, lay out what you’ll need.",
+"Twenty-one squares, one new habit. You are now someone who does this."
+];
+const $=id=>document.getElementById(id);
+const clamp=n=>Math.min(N,Math.max(1,n));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function load(){
+  let s=null;
+  try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!s||!Array.isArray(s.done)||s.done.length!==N||!/^\d{4}-\d{2}-\d{2}$/.test(s.start||'')){
+    s={habit:'',start:ymd(new Date()),done:Array(N).fill(false)};
+  }
+  return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const S=load();
+
+function startDate(){const [y,m,d]=S.start.split('-').map(Number);return new Date(y,m-1,d)}
+function dayDate(n){const s=startDate();return new Date(s.getFullYear(),s.getMonth(),s.getDate()+n-1)}
+function todayNum(){
+  const b=new Date(), t=new Date(b.getFullYear(),b.getMonth(),b.getDate());
+  return Math.round((t-startDate())/864e5)+1;
+}
+let sel=clamp(todayNum());
+
+function levels(){
+  let r=0;
+  return S.done.map(v=>{r=v?r+1:0;return v?(r>=14?4:r>=7?3:r>=3?2:1):0});
+}
+function stats(){
+  let best=0,run=0;
+  S.done.forEach(v=>{run=v?run+1:0;best=Math.max(best,run)});
+  let i=Math.min(todayNum(),N);
+  if(i>=1&&!S.done[i-1])i--;
+  let cur=0;
+  while(i>=1&&S.done[i-1]){cur++;i--}
+  return {n:S.done.filter(Boolean).length,cur,best};
+}
+
+function render(){
+  const tn=todayNum(), lv=levels(), st=stats();
+  $('grid').innerHTML=S.done.map((v,i)=>{
+    const n=i+1, locked=n>tn;
+    const state=v?'done':locked?'not open yet':'not done';
+    return `<button type="button" class="sq l${lv[i]}${n===tn?' today':''}${n===sel?' sel':''}${locked?' locked':''}" data-n="${n}" aria-label="Day ${n}, ${state}">${n}</button>`;
+  }).join('');
+  $('sDone').textContent=st.n+' / '+N;
+  $('sCur').textContent=st.cur;
+  $('sBest').textContent=st.best;
+
+  const v=S.done[sel-1], locked=sel>tn;
+  $('dayNo').textContent='Day '+sel+' of '+N;
+  $('status').textContent=v?'Done':locked?'Opens '+fmt(dayDate(sel)):sel===tn?'Today':'Not logged';
+  $('status').className='pill'+(v?' ok':'');
+  $('quote').textContent=Q[sel-1];
+  $('habitLine').textContent=S.habit?'Habit: '+S.habit:'Name your habit above to make it yours.';
+  const b=$('toggle');
+  b.disabled=locked;
+  b.textContent=v?'Undo day '+sel:'Mark day '+sel+' done';
+  b.className='btn'+(v?' ghost':'');
+  $('finish').hidden=st.n<N;
+
+  $('log').innerHTML=Q.map((q,i)=>{
+    const n=i+1, d=S.done[i];
+    return `<li class="${n===sel?'sel':''}${d?' done':''}" data-n="${n}"><input type="checkbox" ${d?'checked':''} ${n>tn?'disabled':''} aria-label="Day ${n} done"><span class="d">Day ${n}</span><span class="q">${q}</span></li>`;
+  }).join('');
+}
+
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-n]');
+  if(!b)return;
+  sel=+b.dataset.n;
+  render();
+  const again=$('grid').querySelector('.sel');
+  if(again)again.focus({preventScroll:true});
+});
+$('log').addEventListener('click',e=>{
+  const li=e.target.closest('li');
+  if(!li)return;
+  const n=+li.dataset.n;
+  if(e.target.matches('input')){
+    if(n<=todayNum()){S.done[n-1]=e.target.checked;save()}
+    sel=n;render();
+  }else{
+    sel=n;render();
+    $('today').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+  }
+});
+$('toggle').addEventListener('click',()=>{
+  if(sel>todayNum())return;
+  S.done[sel-1]=!S.done[sel-1];
+  save();render();
+});
+$('habit').addEventListener('input',e=>{
+  S.habit=e.target.value.trim();save();
+  $('habitLine').textContent=S.habit?'Habit: '+S.habit:'Name your habit above to make it yours.';
+});
+$('start').addEventListener('change',e=>{
+  if(!e.target.value)return;
+  S.start=e.target.value;save();
+  sel=clamp(todayNum());render();
+});
+let armed=null;
+$('reset').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!armed){
+    b.textContent='Click again to reset';
+    armed=setTimeout(()=>{armed=null;b.textContent='Reset challenge'},3000);
+    return;
+  }
+  clearTimeout(armed);armed=null;b.textContent='Reset challenge';
+  S.done=Array(N).fill(false);S.start=ymd(new Date());save();
+  $('start').value=S.start;sel=clamp(todayNum());render();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+$('habit').value=S.habit;
+$('start').value=S.start;
+render();
+</script>
+</body>
+</html>
