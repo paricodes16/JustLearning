@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sprout – study timer</title>
+<meta name="description" content="A study timer that grows a plant while you focus.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🌱%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfeaff;--card:#ffffff;--ink:#1d2b64;--muted:#5a6aa5;--sun:#ffd23f;--leaf:#2fb872;--pink:#ff7fa3;--soil:#8a5a44;--track:#e3edff;--sky:#b6dcff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2150;--card:#272f6b;--ink:#f1f4ff;--muted:#a9b6f0;--track:#38428a;--sky:#2c3578;--soil:#a8735a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b2150;--card:#272f6b;--ink:#f1f4ff;--muted:#a9b6f0;--track:#38428a;--sky:#2c3578;--soil:#a8735a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 16px}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:1.5rem;font-weight:600;text-align:center}
+.modes{display:flex;gap:8px;background:var(--card);padding:6px;border-radius:999px}
+.modes button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:500;padding:10px 6px;border-radius:999px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--sun);color:#1d2b64}
+.stage{background:var(--sky);border-radius:32px;padding:12px 12px 0;text-align:center;overflow:hidden}
+svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+.time{font-size:4.2rem;font-weight:600;line-height:1;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.msg{min-height:1.5em;margin:0 0 14px;color:var(--muted);font-weight:500}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--leaf);border-radius:99px;transition:width .5s}
+.row{display:flex;gap:10px}
+.row button,.adj button{font:inherit;font-weight:600;border:0;border-radius:20px;padding:14px;cursor:pointer;color:#1d2b64}
+#go{flex:2;background:var(--sun);font-size:1.2rem;box-shadow:0 5px 0 #d9a900}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #d9a900}
+#reset{flex:1;background:var(--pink);box-shadow:0 5px 0 #d4577f}
+#reset:active{transform:translateY(4px);box-shadow:0 1px 0 #d4577f}
+.adj{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-weight:500}
+.adj button{width:42px;height:42px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:1.3rem}
+.garden{background:var(--card);border-radius:24px;padding:14px 16px}
+.garden h2{margin:0 0 8px;font-size:1rem;font-weight:500;color:var(--muted)}
+#plants{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;align-items:flex-end}
+#plants svg{width:34px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.bounce{animation:b .6s}
+@keyframes b{30%{transform:scale(1.08) rotate(-2deg)}60%{transform:scale(.97) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.bounce{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Sprout: study to grow</h1>
+  <div class="modes" role="group" aria-label="Timer mode">
+    <button id="m-focus" aria-pressed="true">Focus</button>
+    <button id="m-break" aria-pressed="false">Break</button>
+  </div>
+  <section class="stage" id="stage">
+    <svg viewBox="0 0 200 200" aria-label="Your plant grows as you study">
+      <circle cx="160" cy="40" r="18" fill="#ffd23f"/>
+      <g id="plant">
+        <path id="stem" d="M100 150 L100 150" stroke="#2fb872" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <ellipse id="l1" cx="86" cy="130" rx="16" ry="8" fill="#3dd187" transform="rotate(-30 86 130)" opacity="0"/>
+        <ellipse id="l2" cx="114" cy="112" rx="16" ry="8" fill="#2fb872" transform="rotate(30 114 112)" opacity="0"/>
+        <ellipse id="l3" cx="86" cy="94" rx="16" ry="8" fill="#3dd187" transform="rotate(-30 86 94)" opacity="0"/>
+        <g id="flower" opacity="0">
+          <g fill="#ff7fa3"><circle cx="100" cy="64" r="9"/><circle cx="100" cy="92" r="9"/><circle cx="86" cy="78" r="9"/><circle cx="114" cy="78" r="9"/></g>
+          <circle cx="100" cy="78" r="8" fill="#ffd23f"/>
+        </g>
+      </g>
+      <path d="M62 152 H138 L130 192 Q129 196 124 196 H76 Q71 196 70 192 Z" fill="#ff9966"/>
+      <rect x="58" y="146" width="84" height="12" rx="6" fill="#ff8247"/>
+    </svg>
+    <div class="time" id="time" aria-live="off">25:00</div>
+    <p class="msg" id="msg">Press start and plant a seed.</p>
+  </section>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div class="row">
+    <button id="go">Start</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="adj">
+    <button id="minus" aria-label="One minute less">−</button>
+    <span id="len">25 min</span>
+    <button id="plus" aria-label="One minute more">+</button>
+  </div>
+  <section class="garden">
+    <h2 id="gt">Your garden: 0 plants grown</h2>
+    <div id="plants"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var lens={focus:25,break:5}, mode='focus', total=lens.focus*60, left=total, end=0, tick=null, running=false, count=0;
+  var $=function(i){return document.getElementById(i)};
+  var cheers=['Nice and steady.','Roots are forming.','Keep going, little sprout.','You are in the zone.','Almost a flower.'];
+  var cols=['#ff7fa3','#ffb347','#a78bfa','#5ec8ff','#ff6b6b'];
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  function draw(){
+    var p=1-left/total; if(mode==='break')p=0;
+    $('time').textContent=fmt(left);
+    document.title=fmt(left)+' · Sprout';
+    $('bar').style.width=(mode==='break'?(1-left/total):p)*100+'%';
+    var h=Math.round(mode==='focus'?p*90:0);
+    $('stem').setAttribute('d','M100 150 L100 '+(150-h*1.0));
+    $('l1').setAttribute('opacity',p>.2?1:0);
+    $('l2').setAttribute('opacity',p>.45?1:0);
+    $('l3').setAttribute('opacity',p>.7?1:0);
+    $('flower').setAttribute('opacity',p>=1?1:0);
+    $('len').textContent=lens[mode]+' min';
+  }
+  function beep(){
+    try{var a=new (window.AudioContext||window.webkitAudioContext)();
+      [523,659,784,1047].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='sine';
+      o.connect(g);g.connect(a.destination);var t=a.currentTime+i*.18;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)})}catch(e){}
+  }
+  function addPlant(){
+    count++;var c=cols[count%cols.length];
+    var d=document.createElement('div');
+    d.innerHTML='<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 40V20" stroke="#2fb872" stroke-width="3" stroke-linecap="round"/><ellipse cx="14" cy="28" rx="6" ry="3" fill="#3dd187" transform="rotate(-30 14 28)"/><g fill="'+c+'"><circle cx="20" cy="9" r="5"/><circle cx="20" cy="21" r="5"/><circle cx="14" cy="15" r="5"/><circle cx="26" cy="15" r="5"/></g><circle cx="20" cy="15" r="4" fill="#ffd23f"/><path d="M11 36h18l-3 7H14z" fill="#ff9966"/></svg>';
+    $('plants').appendChild(d.firstChild);
+    $('gt').textContent='Your garden: '+count+(count===1?' plant':' plants')+' grown';
+  }
+  function finish(){
+    stop(); beep(); left=0; draw();
+    var s=$('stage'); s.classList.remove('bounce'); void s.offsetWidth; s.classList.add('bounce');
+    if(mode==='focus'){addPlant();$('msg').textContent='Bloom! Take a break, you earned it.';setMode('break',true)}
+    else{$('msg').textContent='Break over. Ready to grow another?';setMode('focus',true)}
+  }
+  function loop(){
+    left=Math.max(0,Math.round((end-Date.now())/1000));
+    if(mode==='focus'&&left>0&&left%60===0&&left!==total)$('msg').textContent=cheers[Math.floor(Math.random()*cheers.length)];
+    draw(); if(left<=0)finish();
+  }
+  function start(){end=Date.now()+left*1000;running=true;$('go').textContent='Pause';tick=setInterval(loop,250);
+    if(left===total)$('msg').textContent=mode==='focus'?'Seed planted. Keep your eyes on the page.':'Stretch, sip some water.'}
+  function stop(){running=false;clearInterval(tick);$('go').textContent='Start'}
+  function setMode(m,keepMsg){
+    stop();mode=m;total=lens[m]*60;left=total;
+    $('m-focus').setAttribute('aria-pressed',m==='focus');$('m-break').setAttribute('aria-pressed',m==='break');
+    if(!keepMsg)$('msg').textContent=m==='focus'?'Press start and plant a seed.':'Press start to rest.';
+    draw();
+  }
+  $('go').onclick=function(){running?(stop(),$('msg').textContent='Paused. The plant is waiting.'):start()};
+  $('reset').onclick=function(){setMode(mode)};
+  $('m-focus').onclick=function(){setMode('focus')};
+  $('m-break').onclick=function(){setMode('break')};
+  function adj(d){if(running)return;lens[mode]=Math.min(90,Math.max(1,lens[mode]+d));total=lens[mode]*60;left=total;draw()}
+  $('minus').onclick=function(){adj(-1)};
+  $('plus').onclick=function(){adj(1)};
+  draw();
+})();
+</script>
+</body>
+</html>
