@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letter Rain – typing game</title>
+<meta name="description" content="A falling-letters typing game. Type the bubbles before they land, build combos, and level up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🌧️%3C/text%3E%3C/svg%3E">
+<meta name="claude:search" content="A typing arcade game where letters and short words fall from the sky in colorful bubbles. Type them before they hit the ground to pop them, build combos, and survive rising levels. Playful, bright look, like a typing practice game or Typing of the Dead style arcade.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfeaff;--card:#fff;--ink:#1d2b64;--muted:#5a6aa5;--sky:#b6dcff;--sun:#ffd23f;--pink:#ff7fa3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2150;--card:#272f6b;--ink:#f1f4ff;--muted:#a9b6f0;--sky:#2c3578;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b2150;--card:#272f6b;--ink:#f1f4ff;--muted:#a9b6f0;--sky:#2c3578;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:14px}
+main{width:100%;max-width:720px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:1.5rem;text-align:center}
+.hud{display:flex;gap:8px}
+.hud div{flex:1;background:var(--card);border-radius:16px;padding:6px 8px;text-align:center}
+.hud b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.hud span{font-size:.75rem;color:var(--muted)}
+.wrap{position:relative;border-radius:24px;overflow:hidden;background:var(--sky)}
+canvas{display:block;width:100%}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,15,50,.55);padding:16px}
+.ov.hide{display:none}
+.box{background:var(--card);border-radius:26px;padding:24px;max-width:340px;width:100%;text-align:center}
+.box h2{margin:0 0 6px}
+.box p{margin:6px 0;color:var(--muted)}
+.box button{font:inherit;font-weight:600;font-size:1.1rem;border:0;border-radius:18px;padding:13px 26px;margin-top:12px;cursor:pointer;background:var(--sun);color:#1d2b64;box-shadow:0 5px 0 #d9a900}
+.box button:active{transform:translateY(4px);box-shadow:0 1px 0 #d9a900}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{text-align:center;color:var(--muted);margin:0;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>🌧️ Letter Rain</h1>
+  <div class="hud">
+    <div><b id="sc">0</b><span>score</span></div>
+    <div><b id="lv">1</b><span>level</span></div>
+    <div><b id="cb">x1</b><span>combo</span></div>
+    <div><b id="hp" aria-label="lives">❤️❤️❤️❤️❤️</b><span>lives</span></div>
+  </div>
+  <div class="wrap">
+    <canvas id="cv" aria-label="Game area: letters fall, type them to pop them"></canvas>
+    <div class="ov" id="ov">
+      <div class="box">
+        <h2 id="ot">Catch the letters!</h2>
+        <p id="od">Type each falling letter before it lands. Words appear in later levels. Miss 5 and the game is over.</p>
+        <p id="os"></p>
+        <button id="play">Play</button>
+        <p style="font-size:.85rem">Press Enter or Space · Esc pauses</p>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Needs a physical keyboard. Keep your fingers on the home row!</p>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var cv=$('cv'),cx=cv.getContext('2d'),W=600,H=420,dpr=1;
+  var cols=['#ff9fb8','#ffb870','#ffe066','#7be0a4','#8fd0ff','#c4a8ff'];
+  var sets=['asdfghjkl','asdfghjklqwertyuiop','abcdefghijklmnopqrstuvwxyz'];
+  var words='cat dog sun map jam fox box sky run fun cup hat pen red bus ice toy zoo bee owl fish jump play tree bird cake moon star rain book fast type keys'.split(' ');
+  var S={},items=[],parts=[],raf=0,last=0;
+  function size(){
+    W=Math.min(720,window.innerWidth-28);H=Math.max(300,Math.min(520,window.innerHeight-260));
+    dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function best(){try{return +localStorage.getItem('lr-best')||0}catch(e){return 0}}
+  function saveBest(v){try{localStorage.setItem('lr-best',v)}catch(e){}}
+  function R(a){return a[Math.floor(Math.random()*a.length)]}
+  function beep(f,d){try{var a=beep.a||(beep.a=new (window.AudioContext||window.webkitAudioContext)());var o=a.createOscillator(),g=a.createGain();
+    o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.start();o.stop(a.currentTime+d)}catch(e){}}
+  function reset(){
+    S={score:0,lives:5,level:1,popped:0,combo:1,streak:0,locked:null,run:true,pause:false,spawn:0,shake:0,ok:0,bad:0};
+    items=[];parts=[];hud();
+  }
+  function hud(){
+    $('sc').textContent=S.score;$('lv').textContent=S.level;$('cb').textContent='x'+S.combo;
+    var h='';for(var i=0;i<5;i++)h+=i<S.lives?'❤️':'🖤';$('hp').textContent=h;
+  }
+  function spawn(){
+    var lv=S.level,set=sets[Math.min(2,Math.floor((lv-1)/3))];
+    var t=(lv>=6&&Math.random()<.35)?R(words):set[Math.floor(Math.random()*set.length)];
+    cx.font='600 24px ui-monospace,Menlo,Consolas,monospace';
+    var w=Math.max(46,cx.measureText(t).width+28);
+    var used=items.map(function(i){return i});
+    var x=w/2+8+Math.random()*(W-w-16);
+    items.push({t:t,n:0,x:x,y:-24,w:w,vy:38+lv*8+Math.random()*18,c:R(cols)});
+  }
+  function burst(it,col){for(var i=0;i<10;i++){var a=Math.random()*6.28,s=60+Math.random()*120;
+    parts.push({x:it.x,y:it.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.55,c:col||it.c})}}
+  function key(e){
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!S.run){if(e.key==='Enter'||e.key===' '){e.preventDefault();start()}return}
+    if(e.key==='Escape'){setPause(!S.pause);return}
+    if(e.key.length!==1)return;
+    e.preventDefault();
+    if(S.pause){return}
+    var k=e.key.toLowerCase(),it=S.locked;
+    if(!it){
+      var c=items.filter(function(i){return i.t[0]===k}).sort(function(a,b){return b.y-a.y})[0];
+      if(c){it=S.locked=c}
+    }
+    if(it&&it.t[it.n]===k){
+      it.n++;S.ok++;beep(500+it.n*80,.08);
+      if(it.n>=it.t.length){
+        items.splice(items.indexOf(it),1);S.locked=null;burst(it);
+        S.score+=it.t.length*10*S.combo;S.popped++;S.streak++;
+        if(S.streak%5===0&&S.combo<8)S.combo++;
+        if(S.popped%10===0){S.level++;beep(900,.25)}
+        hud();
+      }
+    }else{
+      S.bad++;S.combo=1;S.streak=0;S.shake=.2;beep(150,.12);hud();
+    }
+  }
+  function setPause(p){
+    if(!S.run)return;S.pause=p;
+    $('ot').textContent='Paused';$('od').textContent='Take a breath. Press Esc or the button to continue.';$('os').textContent='';$('play').textContent='Resume';
+    $('ov').classList.toggle('hide',!p);
+    if(!p){last=performance.now()}
+  }
+  function over(){
+    S.run=false;cancelAnimationFrame(raf);
+    var nb=S.score>best();if(nb)saveBest(S.score);
+    var tot=S.ok+S.bad,a=tot?Math.round(S.ok/tot*100):100;
+    $('ot').textContent='Game over';
+    $('od').textContent='Score '+S.score+' · level '+S.level+' · accuracy '+a+'%';
+    $('os').textContent=nb?'New best score!':'Best score: '+best();
+    $('play').textContent='Play again';$('ov').classList.remove('hide');
+  }
+  function start(){
+    reset();$('ov').classList.add('hide');last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  }
+  function frame(t){
+    if(!S.run)return;
+    var dt=Math.min(.05,(t-last)/1000);last=t;
+    if(!S.pause){
+      S.spawn-=dt;if(S.spawn<=0){spawn();S.spawn=Math.max(.55,1.7-S.level*.1)}
+      for(var i=items.length-1;i>=0;i--){var it=items[i];it.y+=it.vy*dt;
+        if(it.y>H-26){items.splice(i,1);if(S.locked===it)S.locked=null;S.lives--;S.combo=1;S.streak=0;S.shake=.3;beep(110,.25);burst(it,'#ff4d6d');hud();if(S.lives<=0){over();return}}}
+      for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.l<=0)parts.splice(j,1)}
+      if(S.shake>0)S.shake-=dt;
+    }
+    draw();raf=requestAnimationFrame(frame);
+  }
+  function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+  function draw(){
+    cx.clearRect(0,0,W,H);cx.save();
+    if(S.shake>0)cx.translate((Math.random()-.5)*6,(Math.random()-.5)*6);
+    cx.fillStyle='rgba(255,77,109,.35)';cx.fillRect(0,H-12,W,12);
+    cx.font='600 24px ui-monospace,Menlo,Consolas,monospace';cx.textBaseline='middle';
+    items.forEach(function(it){
+      var lk=S.locked===it,w=it.w,h=40;
+      cx.fillStyle=it.c;rr(it.x-w/2,it.y-h/2,w,h,20);cx.fill();
+      if(lk){cx.lineWidth=4;cx.strokeStyle='#1d2b64';cx.stroke()}
+      var tw=cx.measureText(it.t).width,x0=it.x-tw/2;
+      cx.textAlign='left';cx.fillStyle='#1d2b64';cx.fillText(it.t,x0,it.y+1);
+      if(it.n){var pre=it.t.slice(0,it.n);cx.fillStyle='#0a9d55';cx.fillText(pre,x0,it.y+1)}
+    });
+    parts.forEach(function(p){cx.globalAlpha=Math.max(0,p.l/.55);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,5,0,6.28);cx.fill()});
+    cx.restore();cx.globalAlpha=1;
+  }
+  document.addEventListener('keydown',key);
+  $('play').onclick=function(){if(S.run&&S.pause)setPause(false);else start()};
+  window.addEventListener('blur',function(){if(S.run&&!S.pause)setPause(true)});
+  window.addEventListener('resize',function(){size();if(!S.run){cx.clearRect(0,0,W,H)}});
+  size();S={run:false,score:0,lives:5,level:1,combo:1};
+  $('os').textContent=best()?'Best score: '+best():'';
+})();
+</script>
+</body>
+</html>
