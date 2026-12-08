@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zoomy Fingers – typing trainer</title>
+<meta name="description" content="A fun touch-typing trainer with lessons, a finger-coded keyboard, WPM and accuracy stats.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E⌨️%3C/text%3E%3C/svg%3E">
+<meta name="claude:search" content="A typing trainer for learning touch typing. Choose a lesson from home row to sentences, type the highlighted letters with a finger-colored on-screen keyboard, and see speed in words per minute, accuracy and your trickiest keys. Bright, playful look like a typing-practice game.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfeaff;--card:#fff;--ink:#1d2b64;--muted:#5a6aa5;--track:#e3edff;--ok:#2fb872;--bad:#ff4d6d;--sun:#ffd23f;
+--f1:#ff9fb8;--f2:#ffb870;--f3:#ffe066;--f4:#7be0a4;--f5:#8fd0ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2150;--card:#272f6b;--ink:#f1f4ff;--muted:#a9b6f0;--track:#38428a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b2150;--card:#272f6b;--ink:#f1f4ff;--muted:#a9b6f0;--track:#38428a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:760px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:1.6rem;text-align:center}
+.sub{text-align:center;margin:-8px 0 0;color:var(--muted)}
+.lessons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lessons button{font:inherit;font-weight:500;border:0;border-radius:999px;padding:9px 14px;background:var(--card);color:var(--muted);cursor:pointer}
+.lessons button[aria-pressed="true"]{background:var(--sun);color:#1d2b64}
+.stats{display:flex;gap:10px}
+.stat{flex:1;background:var(--card);border-radius:18px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+.prog{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .15s}
+.text{background:var(--card);border-radius:24px;padding:22px 20px;font-size:1.7rem;line-height:1.7;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.02em;min-height:150px;word-break:break-word;cursor:text}
+.text span{border-radius:4px}
+.text .d{color:var(--ok)}
+.text .c{background:var(--sun);color:#1d2b64;box-shadow:0 0 0 2px var(--sun)}
+.text .c.x{background:var(--bad);color:#fff;box-shadow:0 0 0 2px var(--bad)}
+.text .t{color:var(--muted)}
+.hint{text-align:center;color:var(--muted);margin:0}
+.kb{display:flex;flex-direction:column;gap:5px;align-items:center}
+.kr{display:flex;gap:5px}
+.k{width:clamp(26px,7.4vw,48px);height:clamp(32px,8vw,48px);border-radius:10px;display:grid;place-items:center;font-weight:600;text-transform:uppercase;color:#1d2b64;opacity:.55;transition:transform .08s}
+.k.on{opacity:1;transform:translateY(-3px) scale(1.12);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.k.sp{width:clamp(140px,40vw,260px)}
+.f1{background:var(--f1)}.f2{background:var(--f2)}.f3{background:var(--f3)}.f4{background:var(--f4)}.f5{background:var(--f5)}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+.res{position:fixed;inset:0;background:rgba(10,15,50,.6);display:none;place-items:center;padding:20px}
+.res.show{display:grid}
+.box{background:var(--card);border-radius:28px;padding:26px;max-width:380px;width:100%;text-align:center}
+.box h2{margin:0 0 4px;font-size:1.5rem}
+.big{font-size:3.6rem;font-weight:600;line-height:1.1}
+.box p{margin:6px 0;color:var(--muted)}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btns button{flex:1;font:inherit;font-weight:600;border:0;border-radius:18px;padding:13px;cursor:pointer;color:#1d2b64;background:var(--sun)}
+.btns button+button{background:var(--f5)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.shake{animation:s .2s}
+@keyframes s{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.k{transition:none}}
+@media (max-width:520px){.text{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>⌨️ Zoomy Fingers</h1>
+  <p class="sub">Don't look down. Type the glowing letter!</p>
+  <div class="lessons" id="lessons" role="group" aria-label="Lessons"></div>
+  <div class="stats">
+    <div class="stat"><b id="wpm">0</b><span>words / min</span></div>
+    <div class="stat"><b id="acc">100%</b><span>accuracy</span></div>
+    <div class="stat"><b id="best">0</b><span>best speed</span></div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="pb"></i></div>
+  <div class="text" id="text" aria-live="off"></div>
+  <p class="hint" id="hint">Just start typing. The clock begins with your first key. Mistakes don't count until you hit the right key.</p>
+  <div class="kb" id="kb" aria-hidden="true"></div>
+  <div class="legend"><span><i class="f1"></i>pinky</span><span><i class="f2"></i>ring</span><span><i class="f3"></i>middle</span><span><i class="f4"></i>index</span><span><i class="f5"></i>thumb</span></div>
+</main>
+<div class="res" id="res" role="dialog" aria-modal="true" aria-label="Results">
+  <div class="box">
+    <h2 id="rt">Nice run!</h2>
+    <div class="big"><span id="rw">0</span> <small style="font-size:1rem">WPM</small></div>
+    <p id="ra"></p><p id="rk"></p><p id="rb"></p>
+    <div class="btns"><button id="again">Go again</button><button id="next">Next lesson</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var words='the and you that was for are with his they this have from one had word but not what all were when your can said there use each which she how their time will way about many then them write would like so these her long make thing see him two has look more day could go come did number sound no most people my over know water than call first who may down side been now find'.split(' ');
+  var sents=['the quick brown fox jumps over the lazy dog','practice a little every day and your fingers will fly','keep your eyes on the screen and trust your hands','small steps each day make big speed in the end','a calm rhythm beats a rushed mistake every time'];
+  var L=[
+   {n:'Home row',s:'asdfghjkl',t:'p'},
+   {n:'Top row',s:'asdfghjklqwertyuiop',t:'p'},
+   {n:'Bottom row',s:'abcdefghijklmnopqrstuvwxyz',t:'p'},
+   {n:'Real words',t:'w'},
+   {n:'Sentences',t:'s'}
+  ];
+  var rows=['qwertyuiop','asdfghjkl','zxcvbnm'];
+  var fing={q:1,a:1,z:1,w:2,s:2,x:2,e:3,d:3,c:3,r:4,f:4,v:4,t:4,g:4,b:4,y:4,h:4,n:4,u:4,j:4,m:4,i:3,k:3,o:2,l:2,p:1};
+  var lvl=+(function(){try{return localStorage.getItem('zf-l')}catch(e){return 0}})()||0;
+  var txt='',pos=0,mist=0,hits=0,t0=0,done=false,miss={},keys={},timer=null;
+  function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+  function gen(){
+    var l=L[lvl],o=[];
+    if(l.t==='p'){for(var i=0;i<22;i++){var w='',n=2+Math.floor(Math.random()*4);for(var j=0;j<n;j++)w+=l.s[Math.floor(Math.random()*l.s.length)];o.push(w)}}
+    else if(l.t==='w'){for(var i=0;i<22;i++)o.push(rnd(words))}
+    else{o=[rnd(sents),rnd(sents)];if(o[0]===o[1])o[1]=sents[0]}
+    return o.join(' ');
+  }
+  function best(){try{return +localStorage.getItem('zf-b'+lvl)||0}catch(e){return 0}}
+  function setBest(v){try{localStorage.setItem('zf-b'+lvl,v)}catch(e){}}
+  function build(){
+    var h='';for(var i=0;i<txt.length;i++)h+='<span class="t">'+(txt[i]===' '?'&nbsp;':txt[i])+'</span>';
+    $('text').innerHTML=h;paint();
+  }
+  function paint(){
+    var s=$('text').children;
+    for(var i=0;i<s.length;i++)s[i].className=i<pos?'d':i===pos?'c':'t';
+    $('pb').style.width=(pos/txt.length*100)+'%';
+    for(var k in keys)keys[k].classList.remove('on');
+    var c=txt[pos];if(c){var e=c===' '?keys[' ']:keys[c];if(e)e.classList.add('on')}
+  }
+  function stats(){
+    var m=t0?(Date.now()-t0)/60000:0;
+    var w=m>.0015?Math.round(pos/5/m):0;
+    $('wpm').textContent=w;
+    var tot=hits+mist;$('acc').textContent=tot?Math.round(hits/tot*100)+'%':'100%';
+    return w;
+  }
+  function reset(){
+    clearInterval(timer);txt=gen();pos=0;mist=0;hits=0;t0=0;done=false;miss={};
+    $('wpm').textContent=0;$('acc').textContent='100%';$('best').textContent=best();
+    $('res').classList.remove('show');build();
+  }
+  function finish(){
+    done=true;clearInterval(timer);var w=stats(),tot=hits+mist,a=Math.round(hits/tot*100);
+    var nb=w>best()&&a>=90;if(nb){setBest(w);$('best').textContent=w}
+    $('rw').textContent=w;
+    $('rt').textContent=a>=97?'Super clean!':a>=90?'Nice run!':'Slow down, speed will follow';
+    $('ra').textContent='Accuracy '+a+'%'+(nb?' · new best!':'');
+    var arr=Object.keys(miss).sort(function(x,y){return miss[y]-miss[x]}).slice(0,3);
+    $('rk').textContent=arr.length?'Tricky keys: '+arr.map(function(k){return k===' '?'space':k.toUpperCase()}).join(', '):'No slips at all!';
+    $('rb').textContent='Best needs 90%+ accuracy to count.';
+    $('res').classList.add('show');$('again').focus();
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if($('res').classList.contains('show')){if(e.key==='Enter'){reset()}return}
+    if(e.key==='Escape'){reset();return}
+    if(e.key.length!==1||done)return;
+    e.preventDefault();
+    if(!t0){t0=Date.now();timer=setInterval(stats,300)}
+    var want=txt[pos],got=e.key.toLowerCase();
+    if(got===want){hits++;pos++;stats();if(pos>=txt.length){paint();finish();return}paint()}
+    else{mist++;miss[want]=(miss[want]||0)+1;var c=$('text').children[pos];c.classList.add('x');
+      var t=$('text');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');stats();
+      setTimeout(function(){if(c.classList.contains('x'))c.classList.remove('x')},250)}
+  });
+  rows.forEach(function(r,ri){
+    var d=document.createElement('div');d.className='kr';d.style.marginLeft=[0,14,34][ri]+'px';
+    r.split('').forEach(function(ch){var k=document.createElement('div');k.className='k f'+fing[ch];k.textContent=ch;keys[ch]=k;d.appendChild(k)});
+    $('kb').appendChild(d);
+  });
+  var sp=document.createElement('div');sp.className='k sp f5';sp.textContent='space';keys[' ']=sp;
+  var sr=document.createElement('div');sr.className='kr';sr.appendChild(sp);$('kb').appendChild(sr);
+  L.forEach(function(l,i){
+    var b=document.createElement('button');b.textContent=(i+1)+'. '+l.n;b.setAttribute('aria-pressed',i===lvl);
+    b.onclick=function(){pick(i);b.blur()};$('lessons').appendChild(b);
+  });
+  function pick(i){
+    lvl=i;try{localStorage.setItem('zf-l',i)}catch(e){}
+    [].forEach.call($('lessons').children,function(b,j){b.setAttribute('aria-pressed',j===i)});reset();
+  }
+  $('again').onclick=reset;
+  $('next').onclick=function(){pick((lvl+1)%L.length)};
+  pick(lvl);
+})();
+</script>
+</body>
+</html>
