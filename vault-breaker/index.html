@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vault Breaker – cipher heist game</title>
+<meta name="description" content="A cipher heist game. Crack six vault doors with binary, phone keypad, rail fence, Vigenère, keyword and boss ciphers before the alarm goes off.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🔐%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#d9f3ee;--card:#fff;--ink:#0f3b3a;--muted:#47706d;--track:#cfe8e3;--ok:#1fa971;--bad:#ff4d6d;--gold:#ffc83d;--screen:#0f3b3a;--glow:#7dffc4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2326;--card:#173e43;--ink:#e8fbf6;--muted:#8fc3bc;--track:#235259;--screen:#07161a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d2326;--card:#173e43;--ink:#e8fbf6;--muted:#8fc3bc;--track:#235259;--screen:#07161a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px 14px}
+main{width:100%;max-width:580px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:1.6rem;text-align:center}
+.sub{text-align:center;margin:-6px 0 0;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chips button,.seg button{font:inherit;font-weight:500;border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--muted);cursor:pointer}
+.chips button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--gold);color:#0f3b3a}
+.chips button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:999px}
+.seg button{flex:1;background:none}
+.top{display:flex;gap:8px}
+.top div{flex:1;background:var(--card);border-radius:16px;padding:6px;text-align:center}
+.top b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.top span{font-size:.75rem;color:var(--muted)}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);border-radius:99px}
+.bar i.low{background:var(--bad)}
+.locks{text-align:center;font-size:1.5rem;letter-spacing:.3em}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.rule{margin:0 0 10px;color:var(--muted);font-weight:500}
+.lab{font-size:.8rem;color:var(--muted);margin:0 0 4px}
+.code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:1.3rem;line-height:1.5;background:var(--screen);color:var(--glow);border-radius:16px;padding:14px;word-break:break-word;letter-spacing:.06em;min-height:70px}
+.hint{min-height:1.4em;margin:8px 0 0;color:var(--muted);font-weight:500;word-break:break-word}
+input[type=text]{width:100%;font:inherit;font-size:1.2rem;padding:13px 14px;border-radius:16px;border:3px solid var(--track);background:var(--card);color:var(--ink);margin-top:10px}
+input[type=text]:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{font:inherit;font-weight:600;border:0;border-radius:16px;padding:13px;cursor:pointer;color:#0f3b3a}
+#chk{flex:2;background:var(--gold);box-shadow:0 4px 0 #cf9a00;font-size:1.1rem}
+#hnt{flex:1;background:#7dd3fc;box-shadow:0 4px 0 #4ba6d1}
+#skp{flex:1;background:#ffb4c6;box-shadow:0 4px 0 #d98aa0}
+.row button:active{transform:translateY(3px);box-shadow:none}
+.fb{min-height:1.5em;text-align:center;font-weight:600;margin:6px 0 0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+details{background:var(--card);border-radius:20px;padding:10px 14px}
+summary{cursor:pointer;font-weight:500;color:var(--muted)}
+.st{margin:10px 0 0;color:var(--muted)}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px;margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.sheet span{text-align:center;background:var(--track);border-radius:8px;padding:3px 2px;font-size:.8rem;word-break:break-all}
+.sheet b{display:block;color:var(--muted);font-size:.72rem}
+.ov{position:fixed;inset:0;background:rgba(5,15,20,.65);display:none;place-items:center;padding:20px}
+.ov.show{display:grid}
+.box{background:var(--card);border-radius:28px;padding:26px;max-width:340px;width:100%;text-align:center}
+.box h2{margin:0 0 6px}.box p{color:var(--muted);margin:6px 0}
+.box button{font:inherit;font-weight:600;font-size:1.1rem;border:0;border-radius:18px;padding:13px 26px;margin-top:12px;cursor:pointer;background:var(--gold);color:#0f3b3a}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.shake{animation:s .25s}
+@keyframes s{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔐 Vault Breaker</h1>
+  <p class="sub">Crack the vault doors before the alarm goes off!</p>
+  <div class="chips" id="lv" role="group" aria-label="Vault doors"></div>
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="md" aria-pressed="true">Decode: crack it</button>
+    <button id="me" aria-pressed="false">Encode: write it</button>
+  </div>
+  <div class="top">
+    <div><b id="sc">0</b><span>score</span></div>
+    <div><b id="hp" aria-label="lives">❤️❤️❤️</b><span>lives</span></div>
+    <div><b id="tm">90</b><span>seconds</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="tb"></i></div>
+  <div class="locks" id="lk" aria-label="Locks opened"></div>
+  <section class="card" id="card">
+    <p class="rule" id="rule"></p>
+    <p class="lab" id="lab"></p>
+    <div class="code" id="code"></div>
+    <p class="hint" id="hint"></p>
+    <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer">
+    <div class="row"><button id="chk">Check</button><button id="hnt">Hint −25</button><button id="skp">Skip</button></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+  </section>
+  <details id="sh"><summary>Cheat sheet (no sheet = +25 bonus)</summary><div id="shb"></div></details>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="box"><h2 id="ot"></h2><p id="od"></p><button id="ob"></button></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var AB='abcdefghijklmnopqrstuvwxyz',LIMIT=90;
+  var KP=['abc','def','ghi','jkl','mno','pqrs','tuv','wxyz'];
+  var short=['gold bars','red key','big vault','dig deep','hide it','go now','safe code','lock it','cash box','blue door','top floor','open sesame'];
+  var long=['meet me at noon','the cake is ready','secret agent on duty','open the red door','never give up','follow the moon','hidden treasure below','trust your brain','bring the map','jump over the wall','all clear now','find the key','look behind you','the gold is hidden','stay quiet and wait'];
+  var msgs=short.concat(long);
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function R(a){return a[rnd(a.length)]}
+  function cnt(s){return s.replace(/ /g,'').length}
+  function sh(t,k){return t.replace(/[a-z]/g,function(c){return AB[(((AB.indexOf(c)+k)%26)+26)%26]})}
+  function words(t,f){return t.split(' ').map(function(w){return w.split('').map(f).join(' ')}).join(' / ')}
+  function unwords(c,f){return c.split(' / ').map(function(w){return w.split(' ').map(f).join('')}).join(' ')}
+  function ph(c){for(var i=0;i<8;i++){var j=KP[i].indexOf(c);if(j>=0)return String(i+2).repeat(j+1)}}
+  function unph(t){return (KP[t[0]-2]||'?')[t.length-1]||'?'}
+  function bin(c){return ('00000000'+c.charCodeAt(0).toString(2)).slice(-8)}
+  function vig(t,key,d){var i=0;return t.replace(/[a-z]/g,function(c){var k=AB.indexOf(key[i++%key.length]);return AB[(((AB.indexOf(c)+d*k)%26)+26)%26]})}
+  function kalpha(key){var s='';(key+AB).split('').forEach(function(c){if(s.indexOf(c)<0)s+=c});return s}
+  function rail(t){var s=t.replace(/ /g,''),e='',o='';for(var i=0;i<s.length;i++){if(i%2)o+=s[i];else e+=s[i]}return e+o}
+  function unrail(c){var h=Math.ceil(c.length/2),e=c.slice(0,h),o=c.slice(h),r='';for(var i=0;i<c.length;i++)r+=i%2?o[(i-1)/2]:e[i/2];return r}
+  var L=[
+   {n:'1 Binary',max:8,init:function(){return {}},
+    rule:function(){return 'Computers write letters in binary. Each group of 8 bits is one letter. Words are split by /'},
+    enc:function(t){return words(t,bin)},dec:function(c){return unwords(c,function(b){return String.fromCharCode(parseInt(b,2))})},
+    sheet:function(){return {t:'Every lowercase letter starts with 011. The last 5 bits count the letter: a=00001, b=00010 ... z=11010.',m:function(c){return bin(c)}}}},
+   {n:'2 Phone keys',max:12,init:function(){return {}},
+    rule:function(){return 'Old phone keypad: tap a key once for the 1st letter, twice for the 2nd, three times for the 3rd. 2=ABC, 3=DEF... Letters are spaced, words split by /'},
+    enc:function(t){return words(t,ph)},dec:function(c){return unwords(c,unph)},
+    sheet:function(){return {t:'Each letter is its key number repeated. For example 44 is the 2nd letter on key 4.',m:function(c){return ph(c)}}}},
+   {n:'3 Rail fence',init:function(){return {}},
+    rule:function(p,e){return e?'Rail fence: write the letters, skipping spaces. Take every 1st, 3rd, 5th... letter first (top row), then every 2nd, 4th... (bottom row).':'Rail fence: the code is a top row followed by a bottom row, grouped in 5s. Weave them back together. Spaces are ignored.'},
+    enc:function(t){return rail(t)},dec:function(c){return unrail(c)},ns:1,
+    sheet:function(){return {t:'Example: HELLO → top row H L O, bottom row E L → HLOEL. To decode HLOEL: top = HLO (first 3), bottom = EL. Weave: H E L L O.'}}},
+   {n:'4 Vigenère',init:function(){return {key:R(['key','lock','vault','gold','safe','bank'])}},
+    rule:function(p){return 'Secret key word: "'+p.key.toUpperCase()+'". Shift letter 1 by the key\'s 1st letter, letter 2 by the 2nd, and so on. Repeat the key. (A=0, B=1, C=2...)'},
+    enc:function(t,p){return vig(t,p.key,1)},dec:function(c,p){return vig(c,p.key,-1)},
+    sheet:function(p){return {t:'Your key letters are worth: '+p.key.split('').map(function(c){return c.toUpperCase()+'='+AB.indexOf(c)}).join(', ')+'. To decode, shift each letter BACK by its number.',m:function(c){return AB.indexOf(c)}}}},
+   {n:'5 Keyword',init:function(){return {key:R(['secret','vault','golden','silver','bank','cipher'])}},
+    rule:function(p){return 'Keyword alphabet: the secret word "'+p.key.toUpperCase()+'" goes first, then the unused letters in order. A becomes the 1st letter of that list, B the 2nd, and so on.'},
+    enc:function(t,p){var k=kalpha(p.key);return t.replace(/[a-z]/g,function(c){return k[AB.indexOf(c)]})},
+    dec:function(c,p){var k=kalpha(p.key);return c.replace(/[a-z]/g,function(x){return AB[k.indexOf(x)]})},
+    sheet:function(p){var k=kalpha(p.key);return {t:'Plain letter (small) turns into the big letter. To decode, find the code letter on the right.',m:function(c){return k[AB.indexOf(c)].toUpperCase()}}}},
+   {n:'6 Boss lock',init:function(){return {k:1+rnd(5)}},
+    rule:function(p,e){return e?'Boss lock! First rail-fence the message, then shift every letter '+p.k+' forward.':'Boss lock! Undo the shift of '+p.k+' (go back), then un-rail the result. Spaces are ignored.'},
+    enc:function(t,p){return sh(rail(t),p.k)},dec:function(c,p){return unrail(sh(c,-p.k))},ns:1,
+    sheet:function(p){return {t:'Decode order: shift back by '+p.k+' first. Then split the letters into a top half (first half, rounded up) and a bottom half, and weave them together.',m:function(c){return sh(c,-p.k)}}}}
+  ];
+  var li=0,enc=false,solved=0,score=0,lives=3,P=null,t0=0,tick=null,used=false,hints=0,live=false;
+  var unl=+(function(){try{return localStorage.getItem('vb-u')}catch(e){return 0}})()||0;
+  function norm(s){return s.toLowerCase().replace(/\s*\/\s*/g,' / ').replace(/[^a-z0-9\/ ]/g,'').replace(/\s+/g,' ').trim()}
+  function same(a,b){var x=norm(a),y=norm(b);if(L[li].ns){x=x.replace(/ /g,'');y=y.replace(/ /g,'')}return x===y}
+  function group(s){return s.replace(/(.{5})/g,'$1 ').trim()}
+  function chips(){
+    $('lv').innerHTML='';
+    L.forEach(function(l,i){var b=document.createElement('button');b.textContent=l.n;b.disabled=i>unl;b.setAttribute('aria-pressed',i===li);
+      b.onclick=function(){li=i;solved=0;lives=3;neu()};$('lv').appendChild(b)});
+  }
+  function hud(){
+    var h='';for(var i=0;i<3;i++)h+=i<lives?'❤️':'🖤';$('hp').textContent=h;
+    var k='';for(var j=0;j<5;j++)k+=j<solved?'🔓':'🔒';$('lk').textContent=k;$('sc').textContent=score;
+  }
+  function sheet(){
+    var s=L[li].sheet(P.p),h='<p class="st">'+s.t+'</p>';
+    if(s.m){h+='<div class="sheet">';AB.split('').forEach(function(c){h+='<span><b>'+c.toUpperCase()+'</b>'+s.m(c)+'</span>'});h+='</div>'}
+    $('shb').innerHTML=h;
+  }
+  function neu(){
+    var l=L[li],pool=msgs.filter(function(m){return !l.max||cnt(m)<=l.max});
+    var m=R(pool),p=l.init(),c=l.enc(m,p);
+    P={m:m,p:p,c:c,a:enc?c:m};used=false;hints=0;live=true;
+    $('rule').textContent=l.rule(p,enc);
+    $('lab').textContent=enc?'Turn this message into code:':'Crack this code:';
+    $('code').textContent=enc?m:(l.ns?group(c):c);
+    $('hint').textContent='';$('fb').textContent='';$('fb').className='fb';$('ans').value='';
+    $('ans').placeholder=enc?'Type the coded message':'Type the secret message';
+    $('sh').open=false;sheet();chips();hud();
+    t0=Date.now();clearInterval(tick);tick=setInterval(time,250);time();$('ans').focus();
+  }
+  function time(){
+    var left=Math.max(0,LIMIT-(Date.now()-t0)/1000);
+    $('tm').textContent=Math.ceil(left);var b=$('tb');b.style.width=(left/LIMIT*100)+'%';b.className=left<15?'low':'';
+    if(left<=0&&live)alarm();
+  }
+  function alarm(){
+    live=false;clearInterval(tick);lives--;hud();
+    $('fb').textContent='🚨 Alarm! The answer was: '+P.a;$('fb').className='fb no';
+    var c=$('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    if(lives<=0)setTimeout(over,1500);else setTimeout(neu,2400);
+  }
+  function check(){
+    if(!live)return;var v=$('ans').value;if(!norm(v))return;
+    if(same(v,P.a)){
+      live=false;clearInterval(tick);
+      var left=Math.max(0,LIMIT-(Date.now()-t0)/1000),pts=100+Math.round(50*left/LIMIT)-25*hints+(used?0:25);
+      pts=Math.max(10,pts);score+=pts;solved++;hud();
+      $('fb').textContent='Lock opened! +'+pts;$('fb').className='fb ok';
+      if(solved>=5)setTimeout(done,700);else setTimeout(neu,900);
+    }else{
+      $('fb').textContent='Wrong code. Try again!';$('fb').className='fb no';
+      var c=$('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    }
+  }
+  function done(){
+    var last=li===L.length-1;if(li+1>unl&&!last){unl=li+1;try{localStorage.setItem('vb-u',unl)}catch(e){}}
+    $('ot').textContent=last?'Vault cracked! 🏆':'Door open! 🎉';
+    $('od').textContent=last?'You beat every lock. Final score: '+score:'Score so far: '+score;
+    $('ob').textContent=last?'Play again':'Next door';$('ov').classList.add('show');$('ob').focus();
+    $('ob').onclick=function(){$('ov').classList.remove('show');li=last?0:li+1;solved=0;lives=3;if(last)score=0;neu()};
+  }
+  function over(){
+    $('ot').textContent='Caught! 🚔';$('od').textContent='The alarm went off 3 times. Score: '+score;
+    $('ob').textContent='Try this door again';$('ov').classList.add('show');$('ob').focus();
+    $('ob').onclick=function(){$('ov').classList.remove('show');solved=0;lives=3;neu()};
+  }
+  $('chk').onclick=check;
+  $('ans').addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+  $('hnt').onclick=function(){
+    if(!live)return;var n=hints+1;if(4*hints>=P.a.length)return;hints=n;
+    $('hint').textContent='Starts with: '+P.a.slice(0,4*n)+(4*n<P.a.length?'…':'');$('hnt').blur();
+  };
+  $('skp').onclick=function(){if(live){lives=Math.max(1,lives);neu()}};
+  $('sh').addEventListener('toggle',function(){if($('sh').open)used=true});
+  function mode(e){enc=e;$('md').setAttribute('aria-pressed',!e);$('me').setAttribute('aria-pressed',e);solved=0;lives=3;neu()}
+  $('md').onclick=function(){mode(false)};$('me').onclick=function(){mode(true)};
+  neu();
+})();
+</script>
+</body>
+</html>
