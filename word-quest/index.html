@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Quest – daily word game</title>
+<meta name="description" content="A five-letter word guessing game. Six tries, a daily word, a random practice mode, streaks and a shareable result.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🔤%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe6ff;--card:#fff;--ink:#2b1a5e;--muted:#6e5fa8;--line:#d6c8f5;--ok:#2fb872;--mid:#f5b82e;--no:#8d86a8;--key:#d9cbf7;--pink:#ff7fa3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1342;--card:#2a1e5c;--ink:#f3edff;--muted:#b6a8ec;--line:#44368a;--no:#4b4478;--key:#42367f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1342;--card:#2a1e5c;--ink:#f3edff;--muted:#b6a8ec;--line:#44368a;--no:#4b4478;--key:#42367f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:14px}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:1.6rem;text-align:center}
+.seg{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:999px}
+.seg button{flex:1;font:inherit;font-weight:500;border:0;border-radius:999px;padding:8px;background:none;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pink);color:#fff}
+.board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,330px);margin:0 auto}
+.r{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.t{aspect-ratio:1;border:3px solid var(--line);border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:clamp(1.5rem,8vw,2rem);font-weight:600;text-transform:uppercase}
+.t.f{border-color:var(--muted)}
+.t.f.pop{animation:pop .12s}
+.t.g{--c:var(--ok)}.t.y{--c:var(--mid)}.t.x{--c:var(--no)}
+.t.rev{animation:flip .55s both;color:#fff;border-color:var(--c)}
+.t.now{animation:none;background:var(--c);color:#fff;border-color:var(--c)}
+@keyframes flip{0%{transform:rotateX(0);background:var(--card);color:var(--ink)}49%{background:var(--card);color:var(--ink)}50%{transform:rotateX(90deg);background:var(--c);color:#fff}100%{transform:rotateX(0);background:var(--c);color:#fff}}
+@keyframes pop{50%{transform:scale(1.12)}}
+.r.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kb{display:flex;flex-direction:column;gap:6px}
+.kr{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:42px;height:50px;border:0;border-radius:10px;background:var(--key);color:var(--ink);font:inherit;font-weight:600;text-transform:uppercase;cursor:pointer}
+.kb button.w{max-width:64px;font-size:.75rem}
+.kb button.g{background:var(--ok);color:#fff}.kb button.y{background:var(--mid);color:#2b1a5e}.kb button.x{background:var(--no);color:#fff}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.toast.show{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(15,8,45,.65);display:none;place-items:center;padding:20px}
+.ov.show{display:grid}
+.box{background:var(--card);border-radius:28px;padding:24px;max-width:360px;width:100%;text-align:center}
+.box h2{margin:0 0 4px}.box p{color:var(--muted);margin:4px 0}
+.st{display:flex;gap:8px;margin:12px 0}
+.st div{flex:1;background:var(--bg);border-radius:14px;padding:8px 2px}
+.st b{display:block;font-size:1.3rem}.st span{font-size:.72rem;color:var(--muted)}
+.dist{text-align:left;font-size:.85rem}
+.dist div{display:flex;gap:6px;align-items:center;margin:3px 0}
+.dist i{display:block;height:16px;min-width:18px;background:var(--no);border-radius:5px;color:#fff;text-align:right;padding:0 5px;font-style:normal;font-size:.75rem;line-height:16px}
+.dist i.me{background:var(--ok)}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btns button{flex:1;font:inherit;font-weight:600;border:0;border-radius:16px;padding:12px;cursor:pointer;background:var(--pink);color:#fff}
+.btns button+button{background:var(--key);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.t.rev{animation:none;background:var(--c)}.r.shake,.t.f.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔤 Word Quest</h1>
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="md" aria-pressed="true">Daily word</button>
+    <button id="mr" aria-pressed="false">Random word</button>
+  </div>
+  <div class="board" id="bd" aria-label="Guess board"></div>
+  <div class="kb" id="kb"></div>
+</main>
+<div class="toast" id="ts" role="status"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Result">
+  <div class="box">
+    <h2 id="ot"></h2><p id="od"></p>
+    <div class="st"><div><b id="s1">0</b><span>played</span></div><div><b id="s2">0</b><span>win %</span></div><div><b id="s3">0</b><span>streak</span></div><div><b id="s4">0</b><span>best</span></div></div>
+    <div class="dist" id="ds"></div>
+    <p style="font-size:.75rem">Stats count daily words only.</p>
+    <div class="btns"><button id="sh">Share</button><button id="nw">New random word</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var WORDS=["about","above","actor","adult","after","again","agent","agree","ahead","alarm","album","alert","alike","alive","allow","alone","along","alter","among","angel","anger","angle","angry","ankle","apart","apple","apply","arena","argue","arise","armor","array","aside","asset","avoid","awake","award","aware","basic","beach","beard","beast","begin","being","below","bench","berry","birth","black","blade","blame","blank","blast","blaze","bleed","blend","bless","blind","block","blood","bloom","board","boast","bonus","boost","booth","bound","brain","brake","brand","brave","bread","break","brick","bride","brief","bring","broad","brown","brush","build","bunch","burst","cabin","cable","candy","carry","carve","catch","cause","chain","chair","chalk","charm","chase","cheap","check","cheek","cheer","chess","chest","chief","child","chill","choir","civil","claim","class","clean","clear","clerk","click","cliff","climb","clock","close","cloud","clown","coach","coast","color","couch","could","count","court","cover","crack","craft","crane","crash","crazy","cream","crime","crisp","cross","crowd","crown","crush","curve","cycle","daily","dance","dealt","death","debut","delay","depth","dirty","dizzy","donor","doubt","dozen","draft","drain","drama","dream","dress","drift","drink","drive","eager","eagle","early","earth","eight","elbow","empty","enemy","enjoy","enter","equal","error","event","every","exact","exist","extra","faith","false","fancy","fault","feast","fence","fever","fiber","field","fifth","fifty","fight","final","first","flame","flash","fleet","flesh","float","flock","flood","floor","flour","fluid","focus","force","forge","forth","forty","forum","found","frame","fresh","front","frost","fruit","fuzzy","giant","given","glass","globe","glory","glove","grace","grade","grain","grand","grape","grasp","grass","great","green","greet","grief","group","guard","guess","guest","guide","habit","happy","harsh","heart","heavy","hello","honey","honor","horse","hotel","house","human","humor","ideal","image","index","inner","input","issue","ivory","jelly","jewel","joint","judge","juice","jumbo","knife","knock","known","label","large","laser","later","laugh","layer","learn","lemon","level","light","limit","linen","liver","lobby","local","lodge","logic","loose","lucky","lunch","magic","major","maker","maple","march","match","maybe","mayor","medal","media","mercy","merge","merit","metal","meter","might","minor","mixed","model","money","month","moral","motor","mount","mouse","mouth","movie","music","naive","nerve","never","night","noble","noise","north","novel","nurse","ocean","offer","often","olive","onion","opera","orbit","order","other","ought","outer","owner","paint","panel","paper","party","pasta","patch","pause","peace","pearl","phase","phone","photo","piano","piece","pilot","pitch","pizza","place","plain","plane","plant","plate","plaza","point","polar","pound","power","press","price","pride","prime","print","prize","proof","proud","pulse","punch","pupil","queen","quest","quick","quiet","quote","radio","raise","range","rapid","ratio","reach","ready","realm","rebel","reign","relax","reply","rider","ridge","right","rigid","river","robot","rocky","rough","round","route","royal","rural","salad","sauce","scale","scene","scope","score","scout","sense","serve","seven","shade","shake","shape","share","sharp","sheep","sheet","shelf","shell","shift","shine","shirt","shock","shoot","shore","short","shown","sight","silly","since","sixth","skill","sleep","slice","slide","small","smart","smile","smoke","snake","solid","solve","sound","south","space","spare","speak","speed","spell","spend","spice","spike","split","spoke","sport","staff","stage","stair","stamp","stand","start","state","steam","steel","steep","stick","still","stock","stone","store","storm","story","strip","study","stuff","style","sugar","suite","sunny","super","sweet","swift","swing","table","taste","teach","tease","thank","theme","there","thick","thing","think","third","those","three","throw","thumb","tiger","tight","timer","title","toast","today","token","tooth","topic","total","touch","tough","tower","trace","track","trade","trail","train","treat","trend","trial","tribe","trick","truck","truly","trust","truth","twice","uncle","under","union","unity","until","upper","upset","urban","usage","usual","valid","value","video","virus","visit","vital","vivid","vocal","voice","waste","watch","water","wheel","where","which","while","white","whole","whose","woman","world","worry","worse","worth","would","wound","write","wrong","young","youth","zebra"];
+  var $=function(i){return document.getElementById(i)};
+  var mode='daily',target='',rows=[],cur='',over=false,busy=false,T=[],K={},kst={},won=false,replay=false;
+  var D=(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)})();
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function stats(){var s=null;try{s=JSON.parse(ls('wq-s'))}catch(e){}return s||{p:0,w:0,s:0,b:0,d:[0,0,0,0,0,0]}}
+  function dayIdx(){var p=D.split('-');return Math.floor((Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(2024,0,1))/864e5)}
+  function toast(m){var t=$('ts');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},1400)}
+  function evalg(g,t){
+    var r=['x','x','x','x','x'],left={},i;
+    for(i=0;i<5;i++){if(g[i]===t[i])r[i]='g';else left[t[i]]=(left[t[i]]||0)+1}
+    for(i=0;i<5;i++){if(r[i]!=='g'&&left[g[i]]>0){r[i]='y';left[g[i]]--}}
+    return r;
+  }
+  function build(){
+    var b=$('bd');b.innerHTML='';T=[];
+    for(var r=0;r<6;r++){var row=document.createElement('div');row.className='r';T[r]=[];
+      for(var c=0;c<5;c++){var t=document.createElement('div');t.className='t';row.appendChild(t);T[r][c]=t}
+      b.appendChild(row)}
+    var k=$('kb');k.innerHTML='';K={};kst={};
+    ['qwertyuiop','asdfghjkl','|zxcvbnm<'].forEach(function(s){
+      var d=document.createElement('div');d.className='kr';
+      s.split('').forEach(function(ch){
+        var x=document.createElement('button');
+        if(ch==='|'){x.textContent='Enter';x.className='w';x.dataset.k='enter'}
+        else if(ch==='<'){x.textContent='⌫';x.className='w';x.dataset.k='back';x.setAttribute('aria-label','Backspace')}
+        else{x.textContent=ch;x.dataset.k=ch;K[ch]=x}
+        x.onclick=function(){press(x.dataset.k);x.blur()};d.appendChild(x)});
+      k.appendChild(d)});
+  }
+  function start(m,fresh){
+    mode=m;$('md').setAttribute('aria-pressed',m==='daily');$('mr').setAttribute('aria-pressed',m!=='daily');
+    build();rows=[];cur='';over=false;busy=false;won=false;$('ov').classList.remove('show');
+    if(m==='daily'){target=WORDS[dayIdx()%WORDS.length]}
+    else{var n;do{n=WORDS[Math.floor(Math.random()*WORDS.length)]}while(n===target);target=n}
+    if(m==='daily'){
+      var sv=null;try{sv=JSON.parse(ls('wq-d'))}catch(e){}
+      if(sv&&sv.d===D){replay=true;sv.g.forEach(function(g){cur=g;submit()});replay=false}
+    }
+  }
+  function draw(){
+    var r=rows.length;if(r>5)return;
+    for(var c=0;c<5;c++){var t=T[r][c];t.textContent=cur[c]||'';t.className='t'+(cur[c]?' f':'')}
+  }
+  function press(k){
+    if(over||busy)return;
+    if(k==='enter')submit();
+    else if(k==='back'){cur=cur.slice(0,-1);draw()}
+    else if(/^[a-z]$/.test(k)&&cur.length<5){cur+=k;draw();T[rows.length][cur.length-1].classList.add('pop')}
+  }
+  function submit(){
+    if(cur.length<5){var rw=T[rows.length][0].parentNode;rw.classList.remove('shake');void rw.offsetWidth;rw.classList.add('shake');toast('Not enough letters');return}
+    var g=cur,res=evalg(g,target),r=rows.length,i;
+    rows.push(g);cur='';
+    for(i=0;i<5;i++){var t=T[r][i];t.textContent=g[i];t.className='t '+res[i]+(replay?' now':' rev');t.style.animationDelay=replay?'0s':(i*.28)+'s'}
+    var d=replay?0:1700;if(!replay)busy=true;
+    setTimeout(function(){
+      for(i=0;i<5;i++){var ch=g[i],rk={x:1,y:2,g:3},o=kst[ch]||'';if(!o||rk[res[i]]>rk[o]){kst[ch]=res[i];K[ch].className=res[i]}}
+      busy=false;
+    },d);
+    if(mode==='daily'&&!replay)ls('wq-d',JSON.stringify({d:D,g:rows}));
+    if(g===target){over=true;won=true}else if(rows.length>=6){over=true}
+    if(over)setTimeout(finish,replay?0:1900);
+  }
+  function finish(){
+    var s=stats();
+    if(mode==='daily'&&!replay&&ls('wq-c')!==D){
+      ls('wq-c',D);s.p++;if(won){s.w++;s.s++;s.b=Math.max(s.b,s.s);s.d[rows.length-1]++}else s.s=0;ls('wq-s',JSON.stringify(s));
+    }
+    $('ot').textContent=won?['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Phew!'][rows.length-1]:'Next time!';
+    $('od').textContent=won?'You found it in '+rows.length+'/6.':'The word was '+target.toUpperCase()+'.';
+    $('s1').textContent=s.p;$('s2').textContent=s.p?Math.round(s.w/s.p*100):0;$('s3').textContent=s.s;$('s4').textContent=s.b;
+    var mx=Math.max.apply(null,s.d.concat(1)),h='';
+    s.d.forEach(function(n,i){h+='<div>'+(i+1)+'<i class="'+(won&&mode==='daily'&&i===rows.length-1?'me':'')+'" style="width:'+Math.max(8,n/mx*80)+'%">'+n+'</i></div>'});
+    $('ds').innerHTML=h;$('ov').classList.add('show');$('nw').focus();
+  }
+  function share(){
+    var m={g:'🟩',y:'🟨',x:'⬛'};
+    var txt='Word Quest '+(mode==='daily'?D:'random')+' '+(won?rows.length:'X')+'/6\n'+rows.map(function(g){return evalg(g,target).map(function(c){return m[c]}).join('')}).join('\n');
+    try{navigator.clipboard.writeText(txt).then(function(){toast('Copied!')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if($('ov').classList.contains('show')){if(e.key==='Escape')$('ov').classList.remove('show');return}
+    if(e.key==='Enter')press('enter');else if(e.key==='Backspace')press('back');else if(e.key.length===1)press(e.key.toLowerCase());
+  });
+  $('md').onclick=function(){start('daily')};
+  $('mr').onclick=function(){start('random')};
+  $('nw').onclick=function(){start('random')};
+  $('sh').onclick=share;
+  $('ov').addEventListener('click',function(e){if(e.target===$('ov'))$('ov').classList.remove('show')});
+  start('daily');
+})();
+</script>
+</body>
+</html>
