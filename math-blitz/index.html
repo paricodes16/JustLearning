@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Math Blitz, made by paricodes16 -->
+<title>Math Blitz – mental math sprint</title>
+<meta name="description" content="A 60-second mental math sprint. Solve as many sums as you can, build combos, win bonus time. Made by paricodes16.">
+<meta name="author" content="paricodes16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E⚡%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe8a3;--card:#fff;--ink:#3a2a00;--muted:#8a6b14;--track:#f5d57a;--ok:#1fa971;--bad:#ff4d4d;--hot:#ff6b35;--key:#ffd36b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2b2100;--card:#3d3000;--ink:#fff4cf;--muted:#d9b64f;--track:#5a4600;--key:#5f4a00;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2b2100;--card:#3d3000;--ink:#fff4cf;--muted:#d9b64f;--track:#5a4600;--key:#5f4a00;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:14px;user-select:none;-webkit-user-select:none}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:1.6rem;text-align:center}
+.top{display:flex;gap:8px}
+.top div{flex:1;background:var(--card);border-radius:16px;padding:6px;text-align:center}
+.top b{display:block;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.top span{font-size:.75rem;color:var(--muted)}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);border-radius:99px}
+.bar i.low{background:var(--bad)}
+.stage{position:relative;background:var(--card);border-radius:28px;padding:22px 12px;text-align:center}
+.q{font-size:clamp(2.2rem,11vw,3.2rem);font-weight:600;font-variant-numeric:tabular-nums}
+.a{margin:8px auto 0;min-width:140px;max-width:220px;font-size:2.4rem;font-weight:600;border-bottom:5px solid var(--hot);min-height:58px;font-variant-numeric:tabular-nums}
+.stage.bad{animation:sh .3s}
+.stage.good{animation:gd .25s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes gd{50%{transform:scale(1.03)}}
+.pop{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-weight:600;font-size:1.6rem;color:var(--ok);pointer-events:none;animation:up .8s forwards}
+.pop.neg{color:var(--bad)}
+@keyframes up{to{transform:translate(-50%,-50px);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{font:inherit;font-size:1.6rem;font-weight:600;height:56px;border:0;border-radius:16px;background:var(--key);color:var(--ink);cursor:pointer}
+.pad button:active{transform:translateY(2px);filter:brightness(.92)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.credit{text-align:center;margin:0;color:var(--muted);font-size:.85rem}
+.ov{position:fixed;inset:0;background:rgba(30,20,0,.65);display:grid;place-items:center;padding:20px}
+.ov.hide{display:none}
+.box{background:var(--card);border-radius:28px;padding:24px;max-width:360px;width:100%;text-align:center}
+.box h2{margin:0 0 6px}.box p{color:var(--muted);margin:6px 0}
+.seg{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:999px;margin:12px 0}
+.seg button{flex:1;font:inherit;font-weight:500;border:0;border-radius:999px;padding:9px 4px;background:none;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--hot);color:#fff}
+.go{font:inherit;font-weight:600;font-size:1.2rem;border:0;border-radius:18px;padding:13px 30px;cursor:pointer;background:var(--hot);color:#fff;box-shadow:0 5px 0 #c24716}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #c24716}
+.res{display:flex;gap:8px;margin:12px 0}
+.res div{flex:1;background:var(--bg);border-radius:14px;padding:8px 2px}
+.res b{display:block;font-size:1.3rem}.res span{font-size:.72rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.stage.bad,.stage.good,.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>⚡ Math Blitz</h1>
+  <div class="top">
+    <div><b id="sc">0</b><span>score</span></div>
+    <div><b id="cb">x1</b><span>combo</span></div>
+    <div><b id="tm">60</b><span>seconds</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="tb"></i></div>
+  <div class="stage" id="st">
+    <div class="q" id="q">?</div>
+    <div class="a" id="a" aria-live="polite"></div>
+  </div>
+  <div class="pad" id="pd"></div>
+  <p class="credit">Made by paricodes16</p>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2 id="ot">Math Blitz ⚡</h2>
+    <p id="od">60 seconds. Solve as many as you can. Every 5 in a row adds 3 bonus seconds. A wrong answer costs 2 seconds.</p>
+    <div class="seg" id="df" role="group" aria-label="Difficulty">
+      <button data-d="0" aria-pressed="true">Easy</button><button data-d="1" aria-pressed="false">Medium</button><button data-d="2" aria-pressed="false">Hard</button>
+    </div>
+    <div class="res" id="rs" style="display:none">
+      <div><b id="r1">0</b><span>score</span></div><div><b id="r2">0</b><span>solved</span></div><div><b id="r3">0%</b><span>accuracy</span></div>
+    </div>
+    <p id="bs"></p>
+    <button class="go" id="go">Play</button>
+    <p style="font-size:.8rem">Type the answer, no Enter needed. ⏭ skips for −2s. Made by paricodes16.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var NAMES=['Easy','Medium','Hard'],DUR=60000;
+  var S={run:false},diff=0,tick=null;
+  function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function gen(d){
+    var ops=d===0?['+','-']:d===1?['+','-','×']:['+','-','×','÷'],o=ops[r(0,ops.length-1)],a,b;
+    if(o==='+'){var m=[20,50,200][d];a=r(2,m);b=r(2,m);return {t:a+' + '+b,a:a+b}}
+    if(o==='-'){var m2=[20,50,200][d];a=r(5,m2);b=r(1,a-1);return {t:a+' − '+b,a:a-b}}
+    if(o==='×'){a=r(2,d===1?12:15);b=r(2,d===1?9:12);return {t:a+' × '+b,a:a*b}}
+    b=r(2,12);var q=r(2,12);return {t:(b*q)+' ÷ '+b,a:q}
+  }
+  function best(d){try{return +localStorage.getItem('mb-'+d)||0}catch(e){return 0}}
+  function setBest(d,v){try{localStorage.setItem('mb-'+d,v)}catch(e){}}
+  function show(){$('sc').textContent=S.score;$('cb').textContent='x'+S.mult;$('a').textContent=S.val}
+  function next(){var g=gen(diff);S.q=g;S.ans=String(g.a);S.val='';$('q').textContent=g.t+' =';show()}
+  function pop(t,neg){var p=document.createElement('div');p.className='pop'+(neg?' neg':'');p.textContent=t;$('st').appendChild(p);setTimeout(function(){p.remove()},800)}
+  function fx(c){var s=$('st');s.classList.remove('bad','good');void s.offsetWidth;s.classList.add(c)}
+  function input(k){
+    if(!S.run)return;
+    if(k==='del'){S.val=S.val.slice(0,-1);show();return}
+    if(S.val.length>=5)return;
+    S.val+=k;show();
+    if(S.val.length<S.ans.length)return;
+    if(S.val===S.ans){
+      var pts=10*(diff+1)*S.mult;S.score+=pts;S.solved++;S.streak++;fx('good');pop('+'+pts);
+      if(S.streak%5===0){S.end+=3000;pop('+3s',false)}
+      S.mult=Math.min(5,1+Math.floor(S.streak/5));next();
+    }else{
+      S.wrong++;S.streak=0;S.mult=1;S.end-=2000;fx('bad');pop('−2s',true);S.val='';show();
+    }
+  }
+  function time(){
+    var left=Math.max(0,S.end-Date.now());
+    $('tm').textContent=Math.ceil(left/1000);
+    var b=$('tb');b.style.width=Math.min(100,left/DUR*100)+'%';b.className=left<10000?'low':'';
+    if(left<=0)over();
+  }
+  function start(){
+    S={run:true,score:0,mult:1,streak:0,solved:0,wrong:0,val:'',end:Date.now()+DUR};
+    $('ov').classList.add('hide');next();clearInterval(tick);tick=setInterval(time,100);time();
+  }
+  function over(){
+    S.run=false;clearInterval(tick);
+    var tot=S.solved+S.wrong,acc=tot?Math.round(S.solved/tot*100):0,nb=S.score>best(diff);
+    if(nb)setBest(diff,S.score);
+    $('ot').textContent=nb&&S.score>0?'New best! 🏆':'Time\'s up! ⏱️';
+    $('od').textContent=NAMES[diff]+' mode';
+    $('rs').style.display='flex';$('r1').textContent=S.score;$('r2').textContent=S.solved;$('r3').textContent=acc+'%';
+    $('go').textContent='Play again';bs();$('ov').classList.remove('hide');$('go').focus();
+  }
+  function bs(){$('bs').textContent='Best ('+NAMES[diff]+'): '+best(diff)}
+  var pad=['7','8','9','4','5','6','1','2','3','⌫','0','OK'];
+  pad.forEach(function(k){
+    var b=document.createElement('button');b.textContent=k;
+    if(k==='⌫')b.setAttribute('aria-label','Delete');
+    if(k==='OK'){b.textContent='⏭';b.setAttribute('aria-label','Skip (costs 2 seconds)');b.onclick=function(){if(S.run){S.streak=0;S.mult=1;S.end-=2000;fx('bad');pop('−2s',true);next()}}}
+    else b.onclick=function(){input(k==='⌫'?'del':k)};
+    $('pd').appendChild(b);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!S.run){if(e.key==='Enter'){e.preventDefault();start()}return}
+    if(/^[0-9]$/.test(e.key))input(e.key);else if(e.key==='Backspace')input('del');
+  });
+  [].forEach.call($('df').children,function(b){b.onclick=function(){
+    diff=+b.dataset.d;[].forEach.call($('df').children,function(x){x.setAttribute('aria-pressed',x===b)});bs()}});
+  $('go').onclick=start;bs();
+})();
+</script>
+</body>
+</html>
