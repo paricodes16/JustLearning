@@ -1,0 +1,27 @@
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--panel:#f6e8c6;--ink:#2a1a12;--accent:#a52a16}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--panel:#1f1634;--ink:#f6e8c6;--accent:#f2c14e}}
+:root[data-theme="dark"]{color-scheme:dark;--panel:#1f1634;--ink:#f6e8c6;--accent:#f2c14e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#1b1430;color:#fff3d6;font:17px/1.45 Alegreya,Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;touch-action:none}
+#ui{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+header{text-align:center;padding:12px 56px;text-shadow:0 2px 8px #000}
+h1,h2{font-family:'Yatra One',Georgia,serif;font-weight:400;margin:0}
+h1{font-size:clamp(24px,5vw,40px)}
+#say{margin:4px auto;max-width:34em;min-height:3em}
+button{font:700 16px Alegreya,Georgia,serif;cursor:pointer;pointer-events:auto;border:2px solid #f2c14e;border-radius:30px;background:#2a1a30e0;color:#fff3d6;padding:9px 16px;touch-action:none}
+button:focus-visible{outline:3px solid #fff}
+#snd{position:absolute;right:8px;top:10px;padding:5px 10px}
+#dock{text-align:center;padding:10px}
+#list{display:flex;overflow-x:auto;padding:4px;pointer-events:auto;touch-action:pan-x}
+#list button{margin-right:8px;white-space:nowrap;flex:none;touch-action:pan-x;border-color:var(--c)}
+#list button:first-child{margin-left:auto}#list button:last-child{margin-right:auto}
+#list [aria-pressed=true]{background:var(--c);color:#160b10}
+#draw{margin-top:8px;font-size:20px;background:#a52a16;min-width:min(320px,90%)}
+#card{position:absolute;pointer-events:auto;right:10px;left:10px;bottom:10px;margin-left:auto;max-width:430px;max-height:55%;overflow:auto;background:var(--panel);color:var(--ink);border-radius:18px 18px 4px 4px;border-top:6px solid var(--accent);padding:14px 18px;user-select:text}
+h2{color:var(--accent);font-size:28px}
+h3{margin:10px 0 0;font-size:17px;color:var(--accent)}
+p{margin:2px 0}
+#card button{margin:12px 6px 0 0}
+[hidden]{display:none!important}
