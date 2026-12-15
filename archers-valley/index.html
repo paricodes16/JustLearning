@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b2a4a">
+<!-- Archer's Valley, made by paricodes16 -->
+<title>Archer's Valley – bow and arrow game</title>
+<meta name="description" content="A tablet-friendly archery game. Pull back the bowstring, aim, and let go. Wind, moving targets and day-to-night valleys. Made by paricodes16.">
+<meta name="author" content="paricodes16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🏹%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div class="pill" id="hl">Level 1</div>
+  <div class="pill grow"><div class="meter"><i id="mb"></i><u id="s1"></u><u id="s2"></u><u id="s3"></u></div><span id="hs">0</span></div>
+  <div class="pill" id="ha">🏹</div>
+  <div class="pill" id="hw">Calm</div>
+  <button id="bp" aria-label="Pause">⏸</button><button id="bm" aria-label="Sound">🔊</button><button id="bf" aria-label="Fullscreen">⛶</button>
+</div>
+<div id="title" class="ov">
+  <div class="card">
+    <h1>🏹 Archer's Valley</h1>
+    <p>Touch the screen and <b>drag back</b> to pull the bowstring. The farther you pull, the more power. Drag down to aim higher. <b>Let go</b> to shoot!</p>
+    <div class="pick"><button id="lp" aria-label="Previous level">◀</button><div><b id="tl">Level 1</b><br><span id="ts"></span></div><button id="ln" aria-label="Next level">▶</button></div>
+    <button class="btn" id="pl">Play</button>
+    <small>Made by paricodes16</small>
+  </div>
+</div>
+<div id="end" class="ov hide">
+  <div class="card">
+    <h2 id="et"></h2><div class="stars" id="es"></div><p id="em"></p>
+    <div class="two"><button class="btn alt" id="e1"></button><button class="btn" id="e2"></button></div>
+  </div>
+</div>
+<div id="rot" class="hide">📱↻<br>Turn your tablet sideways to play</div>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

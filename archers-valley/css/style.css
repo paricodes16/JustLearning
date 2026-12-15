@@ -1,0 +1,29 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;color:#fff;font-family:'Trebuchet MS',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+.hide{display:none!important}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));pointer-events:none}
+.pill{background:rgba(15,25,55,.62);border-radius:999px;padding:9px 15px;font-weight:700;white-space:nowrap}
+.grow{flex:1;display:flex;gap:12px;align-items:center}
+.meter{position:relative;flex:1;height:14px;background:rgba(255,255,255,.22);border-radius:9px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#ffd23f);border-radius:9px}
+.meter u{position:absolute;top:0;width:4px;height:100%;background:rgba(255,255,255,.5)}
+.meter u.on{background:#fff}
+#hud button{pointer-events:auto;width:50px;height:50px;border:0;border-radius:50%;font-size:1.3rem;background:rgba(15,25,55,.62);color:#fff}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,18,45,.55);padding:16px}
+.card{background:linear-gradient(#26407a,#1b2a4a);border:3px solid #ffd23f;border-radius:28px;padding:22px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.card h1,.card h2{margin:0 0 8px}
+.card p{margin:8px 0;color:#cfdcff;line-height:1.4}
+.card small{display:block;margin-top:10px;color:#9fb3e8}
+.btn{font:inherit;font-weight:700;font-size:1.2rem;border:0;border-radius:18px;padding:14px 30px;background:#ffd23f;color:#1b2a4a;box-shadow:0 5px 0 #c9a000;min-height:54px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c9a000}
+.btn.alt{background:#8fb3ff;box-shadow:0 5px 0 #5c82cc}
+.two{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.two .btn{flex:1;padding:14px 8px}
+.pick{display:flex;gap:16px;align-items:center;justify-content:center;margin:12px 0 16px}
+.pick button{width:52px;height:52px;border-radius:50%;border:0;background:#3a5aa8;color:#fff;font-size:1.2rem}
+.pick button:disabled{opacity:.35}
+.stars{font-size:2.6rem;letter-spacing:.1em;color:#ffd23f}
+#rot{position:fixed;inset:0;z-index:9;background:#1b2a4a;display:grid;place-items:center;text-align:center;font-size:1.6rem;line-height:1.6}
+@media (orientation:portrait) and (max-width:900px){#rot{display:grid!important}}
+@media (orientation:landscape){#rot{display:none!important}}
