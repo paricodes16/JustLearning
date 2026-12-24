@@ -1,0 +1,29 @@
+# Poké Palette
+
+A browser game that trains your eye for color. Each round shows a random Pokémon. Mix hue, saturation and lightness to match its main color.
+
+## How to play
+
+1. Look at the Pokémon's artwork and pick out its main color.
+2. Move the three sliders until your color matches.
+3. Press **Check match** to see your score and what was off.
+
+Turn on **Memory mode** to hide the artwork after 4 seconds.
+
+The main color is the most common color in the artwork, ignoring transparent pixels and dark outlines.
+
+## Run it
+
+Open `index.html` in a browser. You need an internet connection, because artwork and names load from [PokéAPI](https://pokeapi.co) when you play.
+
+## Publish with GitHub Pages
+
+1. Create a public repository and upload `index.html` and `README.md`.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
+4. After a minute or two, your game is live at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
+
+## Credits
+
+This is an unofficial fan project. Pokémon and its characters are trademarks of Nintendo, Game Freak and Creatures Inc. No artwork is stored in this repository.
+
