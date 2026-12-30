@@ -1,0 +1,18 @@
+Number Hop @paricodes16
+
+An animated mental maths game for numbers up to two digits.
+
+Add, subtract, multiply, divide or mix them
+Easy, Medium and Hard levels
+Step-by-step tricks when you get stuck
+Practice mode and a 60 second sprint with saved best scores
+Works with a keyboard or touch
+Run it
+
+Open index.html in a browser.
+
+Publish with GitHub Pages
+Create a public repository and upload index.html and README.md.
+Go to Settings → Pages.
+Choose Deploy from a branch, select main and / (root), then save.
+After a minute or two, the game is at https://YOUR-USERNAME.github.io/REPO-NAME/.
