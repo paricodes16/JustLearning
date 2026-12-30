@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number Hop: mental maths game</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f4e5f;--panel:#173c4a;--chalk:#f4fbf8;--sun:#ffd23f;--mint:#63e6be;--coral:#ff7a6b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--chalk);font-family:'Baloo 2',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px;text-align:center}
+main{width:100%;max-width:420px}
+h1{font-size:2rem}
+.row{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+button{font:800 1.1rem 'Baloo 2',system-ui,sans-serif;background:var(--panel);color:var(--chalk);border:0;border-radius:12px;padding:8px 16px;cursor:pointer;box-shadow:0 4px 0 #0b222b}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--mint)}
+button.on{background:var(--sun);color:#173c4a}
+#stats{display:flex;justify-content:space-between;margin-top:8px}
+#bar{height:10px;background:var(--panel);border-radius:9px;overflow:hidden}
+#fill{height:100%;width:100%;background:var(--mint);transition:width .2s linear}
+#card{background:var(--panel);border-radius:20px;padding:20px;margin:12px 0}
+#q{font-size:3.2rem;font-weight:800}
+#a{font-size:2.4rem;color:var(--sun);border-bottom:4px dashed var(--sun);width:140px;margin:auto;min-height:64px}
+#msg{min-height:1.8em;font-size:1.2rem}
+#steps div{opacity:0;animation:hop .5s forwards;font-size:1.25rem;color:var(--mint)}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#pad button{font-size:1.6rem}
+.pop{animation:pop .35s}
+.good{animation:good .5s}
+.bad{animation:shake .4s}
+@keyframes pop{from{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}}
+@keyframes hop{from{transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes good{40%{transform:scale(1.06);box-shadow:0 0 0 6px var(--mint)}}
+@keyframes shake{25%,75%{transform:translateX(-10px);box-shadow:0 0 0 5px var(--coral)}50%{transform:translateX(10px)}}
+.bit{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Number Hop</h1>
+<div class="row" id="ops"></div>
+<div class="row" id="levels"></div>
+<div class="row" id="modes"></div>
+<div id="stats"><span id="score"></span><span id="streak"></span><span id="time"></span></div>
+<div id="bar"><div id="fill"></div></div>
+<section id="card">
+  <div id="q"></div>
+  <div id="a" aria-live="polite"></div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="steps"></div>
+</section>
+<div class="row"><button id="hint">Show trick</button><button id="skip">Next question</button><button id="start">Start sprint</button></div>
+<div id="pad"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let op='+',level='Easy',mode='Practice',x,y,ans,typed='',score=0,streak=0,left=60,timer=null,locked=false;
+let best={};try{best=JSON.parse(localStorage.getItem('hopBest'))||{}}catch(e){}
+
+function group(id,items,get,set){
+  $(id).innerHTML='';
+  items.forEach(v=>{
+    const b=document.createElement('button');
+    b.textContent=v;b.className=get()===v?'on':'';
+    b.onclick=()=>{set(v);reset();b.blur()};
+    $(id).append(b);
+  });
+}
+function menus(){
+  group('ops',['+','−','×','÷','Mix'],()=>op,v=>op=v);
+  group('levels',['Easy','Medium','Hard'],()=>level,v=>level=v);
+  group('modes',['Practice','60s sprint'],()=>mode,v=>mode=v);
+}
+let cur;
+function next(){
+  cur=op==='Mix'?['+','−','×','÷'][rand(0,3)]:op;
+  const max={Easy:20,Medium:50,Hard:99}[level], min=level==='Easy'?1:10;
+  x=rand(min,max);y=rand(min,max);
+  if(cur==='−'&&y>x)[x,y]=[y,x];
+  if(cur==='×'){
+    x=rand(min===1?2:11,max);
+    y=rand(2,{Easy:9,Medium:12,Hard:99}[level]);
+  }
+  if(cur==='÷'){
+    y=rand(2,{Easy:5,Medium:9,Hard:12}[level]);
+    const q=rand(2,Math.floor(max/y));x=y*q;
+  }
+  ans={'+':x+y,'−':x-y,'×':x*y,'÷':x/y}[cur];
+  typed='';locked=false;
+  $('q').textContent=`${x} ${cur} ${y}`;
+  $('q').classList.remove('pop');void $('q').offsetWidth;$('q').classList.add('pop');
+  $('a').textContent='';$('msg').textContent='';$('steps').innerHTML='';
+}
+function trick(){
+  const t=y-y%10,o=y%10;
+  if(cur==='+'||cur==='−'){
+    const f=(a,b)=>cur==='+'?a+b:a-b;
+    if(!t||!o)return cur==='+'?[`Start at ${x}`,`Count on ${y} to reach ${ans}`]:[`Start at ${x}`,`Count back ${y} to reach ${ans}`];
+    return [`Split ${y} into ${t} and ${o}`,`${x} ${cur} ${t} = ${f(x,t)}`,`${f(x,t)} ${cur} ${o} = ${ans}`];
+  }
+  if(cur==='×'){
+    if(!t||!o){
+      const xt=x-x%10,xo=x%10;
+      if(xt&&xo)return [`Split ${x} into ${xt} and ${xo}`,`${xt} × ${y} = ${xt*y}`,`${xo} × ${y} = ${xo*y}`,`${xt*y} + ${xo*y} = ${ans}`];
+      return [`Think of ${y} groups of ${x}`,`${x} × ${y} = ${ans}`];
+    }
+    return [`Split ${y} into ${t} and ${o}`,`${x} × ${t} = ${x*t}`,`${x} × ${o} = ${x*o}`,`${x*t} + ${x*o} = ${ans}`];
+  }
+  if(ans>10)return [`Take out 10 lots of ${y}: ${10*y}`,`${x} − ${10*y} = ${x-10*y}, which is ${ans-10} more lots`,`10 + ${ans-10} = ${ans}`];
+  return [`Ask: ${y} × what = ${x}?`,`${y} × ${ans} = ${x}`];
+}
+function showTrick(){
+  $('steps').innerHTML=trick().map((s,i)=>`<div style="animation-delay:${i*.6}s">${s}</div>`).join('');
+}
+function flash(c){const e=$('card');e.className='';void e.offsetWidth;e.className=c}
+function confetti(){
+  const r=$('a').getBoundingClientRect();
+  for(let i=0;i<24;i++){
+    const d=document.createElement('i');d.className='bit';
+    d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top}px;background:${['#ffd23f','#63e6be','#ff7a6b','#fff'][i%4]}`;
+    document.body.append(d);
+    d.animate([{transform:'none',opacity:1},{transform:`translate(${rand(-140,140)}px,${rand(-160,80)}px) rotate(360deg)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>d.remove();
+  }
+}
+function check(){
+  if(locked||!typed)return;
+  if(Number(typed)===ans){
+    locked=true;streak++;
+    score+=10+Math.min(streak,10);
+    $('msg').textContent=streak>=5?`Correct! ${streak} in a row`:'Correct!';
+    flash('good');matchMedia('(prefers-reduced-motion:reduce)').matches||confetti();
+    pending=setTimeout(next,700);
+  }else{
+    streak=0;typed='';$('a').textContent='';
+    $('msg').textContent='Not yet. Follow the steps and try again.';
+    flash('bad');showTrick();
+  }
+  hud();
+}
+let pending;
+const key=()=>`${op}${level}`;
+function hud(){
+  $('score').textContent=`Score ${score}`;
+  $('streak').textContent=`Streak ${streak}`;
+  $('time').textContent=timer?`${left}s`:`Best ${best[key()]||0}`;
+  $('fill').style.width=(timer?left/60*100:100)+'%';
+}
+function reset(){
+  clearInterval(timer);clearTimeout(pending);timer=null;score=streak=0;left=60;
+  menus();next();hud();
+  $('start').hidden=mode==='Practice';$('start').textContent='Start sprint';
+  if(mode!=='Practice'){locked=true;$('q').textContent='Ready?'}
+}
+function start(){
+  reset();locked=false;next();
+  const end=Date.now()+60000;
+  timer=setInterval(()=>{
+    left=Math.max(0,Math.ceil((end-Date.now())/1000));
+    if(!left){
+      clearInterval(timer);clearTimeout(pending);timer=null;locked=true;
+      const record=score>(best[key()]||0);
+      if(record){best[key()]=score;try{localStorage.setItem('hopBest',JSON.stringify(best))}catch(e){}confetti()}
+      $('q').textContent=score;$('a').textContent='';$('steps').innerHTML='';
+      $('msg').textContent=record?'New best score!':'Time is up. Play again?';
+      $('start').textContent='Play again';
+    }
+    hud();
+  },200);
+  hud();
+}
+function press(k){
+  if(locked)return;
+  if(k==='✓')return check();
+  typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,5);
+  $('a').textContent=typed;
+}
+['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;b.onclick=()=>press(k);$('pad').append(b);
+});
+addEventListener('keydown',e=>{
+  if(/^\d$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace')press('⌫');
+  else if(e.key==='Enter'){e.preventDefault();press('✓')}
+});
+$('hint').onclick=()=>{if(!locked){streak=0;showTrick();hud()}$('hint').blur()};
+$('skip').onclick=()=>{if(!locked){streak=0;next();hud()}$('skip').blur()};
+$('start').onclick=()=>{start();$('start').blur()};
+reset();
+</script>
+</body>
+</html>
