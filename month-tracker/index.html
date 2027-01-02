@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Month">
+<meta name="theme-color" content="#2438b8">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<title>My Month</title>
+<style>
+:root{--bg:#eef0f8;--card:#fff;--ink:#171a33;--soft:#646a8c;--blue:#2438b8;--sun:#ffc233;--line:#dde0ef;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1024;--card:#1a1d39;--ink:#eef0ff;--soft:#9ca2c8;--line:#2d3157}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px -apple-system,sans-serif}
+main{max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+h1,h2,.big{font-family:'Bricolage Grotesque',-apple-system,sans-serif}
+.page{background:var(--blue);color:#fff;border-radius:6px 6px 24px 24px;padding:20px;border-top:14px solid var(--sun)}
+.big{font-size:72px;font-weight:800;line-height:1}
+.page p{font:500 23px/1.35 'Bricolage Grotesque',sans-serif;margin:16px 0 0}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+h1{font-size:22px;margin:0}h2{font-size:19px;margin:28px 0 10px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px}
+input{flex:1;min-width:0}select{padding:0 6px}
+.add{background:var(--blue);color:#fff;border:0}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;margin-bottom:8px;padding:6px 8px}
+li .t{flex:1;border:0;background:none;text-align:left;display:flex;gap:12px;align-items:center;padding:0 4px;overflow-wrap:anywhere}
+.box{width:28px;height:28px;flex:none;border-radius:9px;border:2px solid var(--soft);display:grid;place-items:center;font-weight:800}
+.done .box{background:var(--sun);border-color:var(--sun);color:#171a33}
+.done .n{text-decoration:line-through;color:var(--soft)}
+.del{border:0;background:none;color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal small{color:var(--soft)}
+.cal button{padding:0;border:0;background:linear-gradient(to top,var(--sun) var(--p),var(--card) var(--p))}
+.cal button.has{text-shadow:0 0 4px var(--card)}
+.cal button.sel{outline:3px solid var(--blue)}
+.cal button:disabled{opacity:.35}
+.note{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<section class="page">
+  <div class="row between"><div class="big" id="num"></div><div id="date" style="text-align:right"></div></div>
+  <svg viewBox="0 0 320 110" role="img" aria-label="Chariot wheel rising like the sun" style="width:100%;display:block;margin-top:12px" fill="none" stroke="#ffc233" stroke-width="3" stroke-linecap="round">
+<circle cx="160" cy="100" r="52"/><circle cx="160" cy="100" r="12" fill="#ffc233"/><path d="M160 100V48" transform="rotate(0 160 100)"/><path d="M160 100V48" transform="rotate(30 160 100)"/><path d="M160 100V48" transform="rotate(60 160 100)"/><path d="M160 100V48" transform="rotate(90 160 100)"/><path d="M160 100V48" transform="rotate(120 160 100)"/><path d="M160 100V48" transform="rotate(150 160 100)"/><path d="M160 100V48" transform="rotate(180 160 100)"/><path d="M160 100V48" transform="rotate(210 160 100)"/><path d="M160 100V48" transform="rotate(240 160 100)"/><path d="M160 100V48" transform="rotate(270 160 100)"/><path d="M160 100V48" transform="rotate(300 160 100)"/><path d="M160 100V48" transform="rotate(330 160 100)"/>
+<path d="M10 101H310M40 70q12-10 24 0q12-10 24 0M238 48q10-9 20 0q10-9 20 0" stroke="#fff"/></svg>
+  <p id="sk" lang="sa" style="color:#ffc233"></p><p id="quote"></p><small id="src"></small>
+</section>
+
+<div class="row between" style="margin-top:20px">
+  <button id="prev" aria-label="Previous month">‹</button><h1 id="month"></h1><button id="next" aria-label="Next month">›</button>
+</div>
+<p class="note" id="stats" style="text-align:center"></p>
+<div class="cal" id="cal"></div>
+
+<div class="row between" style="margin-top:16px"><h2 id="dayTitle"></h2><svg viewBox="0 0 60 120" width="34" height="68" aria-hidden="true"><path d="M30 118Q24 80 30 45" stroke="#1f8f72" stroke-width="3" fill="none"/><ellipse cx="30" cy="38" rx="27" ry="36" fill="#1f8f72"/><ellipse cx="30" cy="36" rx="17" ry="22" fill="#ffc233"/><ellipse cx="30" cy="39" rx="11" ry="14" fill="#14a3b8"/><ellipse cx="30" cy="42" rx="6" ry="8" fill="#2438b8"/></svg></div>
+<ul id="daily"></ul>
+<h2>Goals for this month</h2>
+<ul id="goals"></ul>
+
+<div class="row" style="margin-top:16px">
+  <input id="text" placeholder="New task" aria-label="New task">
+  <select id="kind" aria-label="Task type"><option value="daily">Daily</option><option value="goal">Monthly</option></select>
+  <button class="add" id="add">Add</button>
+</div>
+
+<svg viewBox="0 0 320 60" aria-hidden="true" style="width:100%;margin-top:28px" fill="none" stroke="#c98a00" stroke-width="3" stroke-linecap="round"><path d="M130 4Q210 30 130 56M130 4L112 30L130 56M80 30H240M226 21l16 9-16 9M80 30l-9-9M80 30l-9 9M92 30l-9-9M92 30l-9 9"/></svg>
+<h2>Backup</h2>
+<p class="note">Your tasks are saved only on this phone. Copy a backup now and then.</p>
+<div class="row"><button id="exp">Copy backup</button><button id="imp">Restore backup</button></div>
+</main>
+<script>
+const Q=[
+["कर्मण्येवाधिकारस्ते","Your right is to the work, not to its fruits.","2.47"],
+["समत्वं योग उच्यते","Staying balanced in success and failure is yoga.","2.48"],
+["योगः कर्मसु कौशलम्","Yoga is skill in action.","2.50"],
+["नियतं कुरु कर्म त्वं","Do your duty. Action is better than inaction.","3.8"],
+["उद्धरेदात्मनात्मानं","Lift yourself up by your own self.","6.5"],
+["अभ्यासेन तु कौन्तेय","The restless mind can be trained with practice and detachment.","6.35"],
+["क्लैब्यं मा स्म गमः पार्थ","Do not give in to weakness. Stand up.","2.3"],
+["तांस्तितिक्षस्व भारत","Comfort and discomfort come and go. Bear them with patience.","2.14"],
+["स्वल्पमप्यस्य धर्मस्य","Even a little effort on this path protects from great fear.","2.40"],
+["यद्यदाचरति श्रेष्ठः","Others follow the example you set.","3.21"],
+["श्रेयान्स्वधर्मो विगुणः","Your own path, done imperfectly, is better than another’s done well.","3.35"],
+["न हि ज्ञानेन सदृशं","Nothing purifies like knowledge.","4.38"],
+["श्रद्धावान् लभते ज्ञानम्","One who has faith and focus gains knowledge.","4.39"],
+["युक्ताहारविहारस्य","Balance in food, rest and work eases sorrow.","6.17"],
+["यतो यतो निश्चरति","Each time the mind wanders, gently bring it back.","6.26"],
+["अनुद्वेगकरं वाक्यं","Speak words that are true, kind and helpful.","17.15"],
+["सर्वारम्भा हि दोषेण","Every undertaking has some flaw. Do not abandon your work for that.","18.48"]
+];
+const $=id=>document.getElementById(id);
+const KEY='myMonth';
+let data={daily:[],goals:{},done:{}};
+try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Could not save on this phone.')}};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+let today=midnight(),sel=today;
+
+function tasksOn(k){return data.daily.filter(t=>t.from<=k&&(!t.to||k<t.to))}
+function ratio(k){const t=tasksOn(k);return t.length?t.filter(x=>(data.done[k]||[]).includes(x.id)).length/t.length:0}
+
+function item(list,name,done,toggle,remove){
+  const li=document.createElement('li');li.className=done?'done':'';
+  const b=document.createElement('button');b.className='t';b.setAttribute('aria-pressed',done);
+  b.innerHTML='<span class="box">'+(done?'✓':'')+'</span><span class="n"></span>';
+  b.lastChild.textContent=name;b.onclick=()=>{toggle();save();draw()};
+  const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Delete '+name);
+  x.onclick=()=>{if(confirm('Delete “'+name+'”?')){remove();save();draw()}};
+  li.append(b,x);list.append(li);
+}
+function empty(list,msg){if(!list.children.length)list.innerHTML='<li class="note">'+msg+'</li>'}
+
+function draw(){
+  const y=sel.getFullYear(),m=sel.getMonth(),mk=key(sel).slice(0,7),k=key(sel);
+  $('num').textContent=today.getDate();
+  $('date').textContent=today.toLocaleDateString('en',{weekday:'long',month:'long'});
+  const q=Q[Math.round(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/864e5)%Q.length];
+  $('sk').textContent=q[0];$('quote').textContent=q[1];$('src').textContent='Bhagavad Gita '+q[2]+', Mahabharata';
+  $('month').textContent=sel.toLocaleDateString('en',{month:'long',year:'numeric'});
+
+  const cal=$('cal');cal.innerHTML='SMTWTFS'.split('').map(c=>'<small>'+c+'</small>').join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
+  let sum=0,n=0;
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+    const d=new Date(y,m,i),dk=key(d),r=ratio(dk),b=document.createElement('button');
+    b.textContent=i;b.style.setProperty('--p',r*100+'%');b.disabled=d>today;
+    b.className=(dk===k?'sel ':'')+(r?'has':'');b.onclick=()=>{sel=d;draw()};cal.append(b);
+    if(d<=today&&tasksOn(dk).length){sum+=r;n++}
+  }
+  let streak=0,d=new Date(today);
+  if(ratio(key(d))<1)d.setDate(d.getDate()-1);
+  while(ratio(key(d))===1){streak++;d.setDate(d.getDate()-1)}
+  $('stats').textContent=(n?Math.round(sum/n*100):0)+'% done this month. Streak: '+streak+(streak===1?' day':' days');
+
+  $('dayTitle').textContent=k===key(today)?'Today':sel.toLocaleDateString('en',{day:'numeric',month:'long'});
+  const D=$('daily');D.innerHTML='';
+  tasksOn(k).forEach(t=>{
+    const a=data.done[k]||[],on=a.includes(t.id);
+    item(D,t.name,on,()=>data.done[k]=on?a.filter(i=>i!==t.id):[...a,t.id],()=>t.to=key(today));
+  });
+  empty(D,k>key(today)?'Nothing here yet.':'Add a daily task below.');
+  const G=$('goals');G.innerHTML='';
+  const goals=data.goals[mk]||[];
+  goals.forEach((g,i)=>item(G,g.name,g.done,()=>g.done=!g.done,()=>goals.splice(i,1)));
+  empty(G,'Add a monthly goal below.');
+}
+
+function move(step){
+  const d=new Date(sel.getFullYear(),sel.getMonth()+step,1);
+  sel=key(d).slice(0,7)===key(today).slice(0,7)?today:d;draw();
+}
+$('prev').onclick=()=>move(-1);
+$('next').onclick=()=>move(1);
+$('add').onclick=()=>{
+  const name=$('text').value.trim();if(!name)return;
+  const id=Date.now().toString(36);
+  if($('kind').value==='daily')data.daily.push({id,name,from:key(today)<key(sel)?key(today):key(sel)});
+  else(data.goals[key(sel).slice(0,7)]||=[]).push({name,done:false});
+  $('text').value='';save();draw();
+};
+$('text').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
+$('exp').onclick=()=>{const s=JSON.stringify(data);navigator.clipboard.writeText(s).then(()=>alert('Backup copied. Paste it into Notes.'),()=>prompt('Copy this backup:',s))};
+$('imp').onclick=()=>{const s=prompt('Paste your backup:');if(!s)return;
+  try{const d=JSON.parse(s);if(!Array.isArray(d.daily)||!d.goals||!d.done)throw 0;data=d;save();draw()}catch(e){alert('That is not a valid backup.')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&+midnight()!==+today){today=sel=midnight();draw()}});
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
